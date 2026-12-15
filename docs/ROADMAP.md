@@ -253,6 +253,12 @@ A weak number becomes the motivation for Review 3.
 
 # SPRINT B → Review 3 (mid-Jan 2027)
 
+**Execution plan (written 8 Dec 2026): [`PLAN_REVIEW3.md`](PLAN_REVIEW3.md).**
+The blocks below are the original shape; the plan states the protocol that was
+missing (per-question total frame budget, the five arms, the faithfulness
+controls), the six dated blocks and their gates. Where they disagree, the plan
+is the newer decision — the claims and the twelve rules are unchanged.
+
 **Theme: the headline result. Does query-conditioned observation beat the query-agnostic
 baseline at an equal frame budget?**
 

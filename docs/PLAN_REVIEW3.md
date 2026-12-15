@@ -1,0 +1,426 @@
+# Plan to Review 3 — the headline result
+
+**Written:** Tue 8 Dec 2026 · **Review 3:** mid-Jan 2027
+**Proposed freeze:** Wed 13 Jan · **Proposed review:** Fri 15 Jan — pin the real date with the guide and update this line.
+**Plan window:** 8 Dec → 15 Jan, six working blocks. Sprint B's nine effective weeks were budgeted before exams and the winter break; this plan front-loads the risky work and assumes W3 is low-availability.
+
+Read with: `CLAUDE.md` (the twelve rules), `docs/NOVELTY.md` (the claims),
+`docs/ROADMAP.md` §Sprint B (the original blocks this plan replaces).
+This document supersedes the Sprint B sections for *execution*; the claims,
+the rules and the descope philosophy are unchanged.
+
+---
+
+## 0 · Where we actually stand
+
+Review 2 shipped. What it bought us is a measured baseline and working
+plumbing — not a result. Everything that Review 3 needs from Sprint B is still
+a stub.
+
+| Have | Proof | Use to Review 3 |
+|---|---|---|
+| Uniform 2 FPS baseline, all 2,413 questions, per domain | `e06` — Count 40.7 · Action 24.5 · Position 20.2 · Cognition 48.5, overall 33.7% (`STATUS.md`) | The row every arm is compared against |
+| Backbone and resolution frozen: Qwen3-VL-8B, 448 | `e03`, `e05` | Do not re-open this |
+| Real loop plumbing: planner / observer / reflector, traces, citations | `src/bavlm/agent/`, 50 tests | Needs a budget cap and a scored answer step |
+| Faithfulness metric module | `src/bavlm/eval/faithfulness.py` | Needs extension, not a rewrite |
+| Hit-centric sampler | `src/bavlm/sampling/hit_centric.py` **raises NotImplementedError** | The gate for everything |
+| Agent / baseline / faithfulness runners | `scripts/0{2,3,4}_*.py` all stubs | W1–W4 |
+| Dense frames for all clips | only a 10-clip, 15 fps demo cache | Prerequisite for any selection claim |
+
+### Three facts about our clips that decide the protocol
+
+Computed today from the release and from `e06`'s own frame counts:
+
+- **2,413 clips, one per question, ≈7.0 s mean, ≈4.7 h of video in total.**
+  (The `duration` field in the JSONs is a bucket — `short` / `mid` / `long` —
+  not seconds. Never build a budget from it. The only reliable per-question
+  length is the number of frames the cache wrote.)
+- **At 2 FPS the 25-frame cap binds on 410 of 2,413 clips (17%); the mean is
+  14.0 frames.** On the other 83% the uniform baseline already samples the
+  whole clip. So the baseline is not "missing the second half of the rally" —
+  it is sampling every 0.5 s and stepping over contacts that last 0.12–0.32 s.
+  **The only headroom is density at the right moment, and that cannot be
+  tested without a denser candidate pool than 2 FPS.**
+- **The benchmark release is still MCQ-only.** Verified against the HF API:
+  12 annotation files, 2,413 rows, `video_002414.mp4` → 404, no free-form
+  column anywhere. Rule 12 (ROUGE + BERTScore) is unreachable this cycle.
+  Plan Review 4 without it; if the authors publish the 150 open-ended items,
+  that is a bonus, not a dependency.
+
+### Repo debt to clear before it costs a run
+
+`demo_clips/` is **877 tracked files, 73 MB** on `amal` and therefore on
+`main`. It was the right call for Review 2's offline fallback and is now dead
+weight in every clone and every Kaggle sync. Task 0 below.
+
+---
+
+## 1 · The two claims, restated as falsifiable predictions
+
+### C1 — query-conditioned observation beats a query-agnostic selector at the same frame budget
+
+| Prediction | What confirms it | What falsifies it |
+|---|---|---|
+| **H1a** Count and Cognition improve | ≥ +5 pts on each, CI excluding 0 | < +2 pts on both |
+| **H1b** Action is at parity | within ±3 pts of hit-centric | hit-centric wins by > 5 pts |
+| **H1c** It is allocation, not one lucky budget point | the ordering holds at K ∈ {8, 16, 25} | the gain vanishes when K changes |
+
+The per-domain shape *is* the argument. A single overall number cannot
+distinguish "chose better" from "saw more".
+
+### C2 — the cited evidence is what drove the answer
+
+| Prediction | What confirms it | What falsifies it |
+|---|---|---|
+| **H2a** Cited evidence is load-bearing | flip(cited) − flip(random) > 0, CI excluding 0 | gap ≈ 0 |
+| **H2b** It is not a decoding artefact | gap survives a length-matched filler control and a measured re-prompt floor | gap ≤ floor |
+
+A near-zero gap is a finding, not a failure — it is the honest headline if
+that is what the data says, and it generalises past badminton.
+
+---
+
+## 2 · The protocol, frozen before the first GPU run
+
+Everything here goes into `docs/PROTOCOL_REVIEW3.md` (one page, committed
+before W2) so the numbers can be re-derived by someone who was not in the room.
+
+### P1 · The budget is per question, and it is the baseline's own number
+
+```
+K_q := n_frames recorded for that question in e06 (2 FPS, cap 25)
+```
+
+Every arm is capped at **K_q frames for that question**, summed over every
+round and every re-look:
+
+```
+sum_r | F_r \ S_{r-1} |  <=  K_q        (unique frames, hard cap)
+frame_touches = sum_r | F_r |           (re-looks counted again, reported)
+```
+
+The claim we get to make is the *strong* one: **no more frames than the
+baseline, better answers.** If the agent uses fewer than K_q we report the
+mean and the distribution, and we add a topped-up variant (agent run, then
+filled to exactly K_q with evenly spaced unused frames) only as a sensitivity
+check. For the K-sweep in P3, K is fixed and both arms get exactly K.
+
+Why per question: average equality hides the individual questions where one
+arm got 22 and the other 40. Per-question equality is auditable from the
+trace. Why not "25 for everyone": it would silently give the agent more frames
+than the baseline on 83% of questions, which is exactly the confound rule 4
+exists to prevent.
+
+### P2 · Five arms, one harness, same prompt, same decoder, same candidate pool
+
+| Arm | What it is | Role |
+|---|---|---|
+| **uniform-K** | re-run inside the new harness, must match `e06` within ±2 pts overall | the control, and the harness-equivalence check |
+| **random-K** | K frames chosen uniformly at random (seeded) | the negative control that makes "chosen" mean something |
+| **hit-centric-K** | our reproduction of FineBadminton §5 (rule 7) | the query-agnostic learned selector |
+| **agent-K** | the loop, capped at K_q | the contribution |
+| **agent-unlimited** | the loop with no total cap | diagnostic only, never in the headline table |
+
+Comparing against published numbers is not allowed: two harnesses running the
+same published rules differ by 0.07–3.74 pts in the literature. The
+harness-equivalence check (uniform-K vs `e06`) is what earns the right to use
+`e06` as the full-size control row.
+
+### P3 · Dense candidate pool: decode once per clip, native fps
+
+Each clip is decoded at its own fps (the release has both 25 and 30 fps
+sources; never hard-code either) into a temporary directory on first use
+(≈210 JPEGs for a 7 s clip, ≈0.3 s), reused, then evicted. No 13 GB cache
+upload; exact timestamps; every arm draws from the same superset.
+
+Validate in W1 on the 11 cached demo clips (866 frames): the 2 FPS frames drawn from the dense
+pool must equal the committed cache frames (or differ only by the same
+downscale), and the `{index:03d}_{ms:07d}.jpg` contract must hold, because
+`observer._frame_time` and `frames_fps` both read it.
+
+Fallback if decoding proves slow or non-deterministic on Kaggle: publish a
+15 fps cache as a private dataset (≈253k frames, ≈13 GB at 55 KB/frame —
+measure 20 clips before committing).
+
+### P4 · The answer is scored, never parsed
+
+Split the reflector's two jobs:
+
+- **REFLECT** — sufficient? confidence? what is missing? (drives the re-plan)
+- **ANSWER** — given the question, the options and the evidence, score the
+  four letters with `choices="ABCD"` (`HFBackend` log-prob path).
+
+Two reasons. Hand-parsing free text is on the trap list; and if the reflector
+both answers and reports confidence, its confidence is a confidence *about its
+own answer*, which makes the calibration analysis in C2 circular. With the
+split, confidence is a judgement about the evidence and can be calibrated
+against correctness honestly.
+
+Mock behaviour stays as-is so `scripts/05_loop_demo.py` and its committed
+artifacts keep working; the demo is Review 2's evidence, not ours.
+
+### P5 · Determinism, and the floor under it
+
+temperature 0, fixed seed, greedy decoding (rule 9). Then measure the floor:
+re-run the agent unchanged on the same 50 questions and record how often the
+answer still changes. Every faithfulness number is reported next to that
+floor. A flip rate at or below the floor is not evidence of anything — this is
+the "answer change rate" critique, and it is cheap to answer.
+
+### P6 · Faithfulness: four outcomes, two controls, one unit
+
+For each intervention (delete cited / delete random-matched / delete all /
+filler / reprompt / cited-only), code the outcome **four ways**:
+
+| same | different answer | abstain | malformed |
+|---|---|---|---|
+
+**Abstention is reported separately and never counted as a flip.** Otherwise a
+model that says "I can't tell" scores as maximally evidence-dependent while a
+hallucinating one scores as independent — a perverse incentive.
+
+- Primary unit: one evidence item. Secondary: a span-overlapping cluster
+  (redundant evidence hides necessity under single deletion).
+- Controls: random deletion of the same count *and* the same text length, plus
+  a length-matched content-free filler.
+- Baselines that stop us fooling ourselves: **choices-only** accuracy (can the
+  question be answered from the options alone?) and **closed-book** accuracy
+  (no frames, no evidence). MCQ questions are often solvable from the options —
+  if ours are, deletion flips will be rare for reasons unrelated to citations.
+
+### P7 · Statistics
+
+Paired McNemar per domain, paired bootstrap CIs (2,000 resamples), and a
+stated minimum detectable effect for the n we actually ran. At n = 500 a
+domain has n ≈ 125 and a CI near ±8 pts, so a 3-pt domain gain is not
+certifiable at screening scale. Consequence: **500-question runs are labelled
+screening**, and the Review 3 headline is the full 2,413 (or ≥ 1,200
+stratified if quota forces it).
+
+---
+
+## 3 · The work, block by block
+
+### W1 · 8–14 Dec — protocol and harness, no new science
+
+| # | Task | Owner | Acceptance |
+|---|---|---|---|
+| 0 | Untrack `demo_clips/`, gitignore it, keep `--fetch` as the regeneration path | D1 | fresh clone loses 73 MB; tests green; `05_loop_demo.py --fetch` still works |
+| 1 | `docs/PROTOCOL_REVIEW3.md` — §2 above, with the exact commands and the K_q derivation | D4 | committed before any GPU run |
+| 2 | `src/bavlm/data/frames.py`: dense pool, native fps, LRU eviction | D1 | the 11 cached demo clips reproduce the 2 FPS cache frames and timestamps |
+| 3 | `src/bavlm/eval/metrics.py`: accuracy, McNemar, bootstrap CI, Brier, ECE | D4 | unit-tested against hand-computed values |
+| 4 | `AgentLoop(budget_total=...)`, `frame_touches`, `answer_mode="scored"` | D3 | budget test fails if any trace exceeds K_q; every round records new vs touched |
+| 5 | `scripts/03_run_agent.py --mock oracle\|random` | D3 | **oracle 100.0% on all 2,413, random 20–30%, refuse 0%** |
+
+**Gate W1** — `pytest` green; the agent harness passes the oracle/random check
+(the same check that caught every scoring bug so far, now applied to the loop
+rather than the single-shot path); the dense pool agrees with the committed
+cache.
+
+### W2 · 15–21 Dec — reproduce the hit-centric baseline (gate B1)
+
+The published module is **VideoMAE features → attention pooling → transformer
+temporal encoder → per-frame hit probability**. Hit frames are the anchors;
+they partition the clip into M−1 inter-hit segments; each segment contributes
+some query frames. The paper's own report adds frames when the sampler yields
+too few, to match the uniform baseline — we do the same (P1).
+
+What the paper does **not** specify, and we must decide and state: the
+target convention, peak-picking, how many query frames per segment, and the
+encoder's depth. Our choices:
+
+- **Target.** Annotations are intervals (typically 15–35 frames). Contact :=
+  interval midpoint. Soft label: 1.0 at the midpoint, linear falloff to 0 at
+  the interval edges, 0 outside. (The paper's convention is unpublished; ours
+  is stated and ablated on the val match.)
+- **Peak-picking.** Local maxima with min distance 0.3 s, probability ≥ 0.5.
+- **Allocation.** M anchors + (K − M) query frames distributed across the M−1
+  segments proportional to segment length, at least one each. **Cap M at K//2**
+  so at least half the budget is context — without this, short clips with ~10
+  hits degenerate into anchors only. If the sampler still yields fewer than K,
+  top up evenly from unused frames.
+- **Detector.** VideoMAE-B/16 features at 15 fps (stride 2) on the 45 train
+  matches, cached once; head trained on the 5 val match only for early stop.
+
+Tasks:
+
+| # | Task | Owner | Acceptance |
+|---|---|---|---|
+| 1 | `sampling/hit_centric.py` sampler, driven by **gold** intervals from 20K | D2 | on 20K val, hit coverage at K beats uniform at the same K |
+| 2 | Feature extraction (20K + FBBench clips) as a Kaggle kernel | D1 | one pass, cached features, revision recorded |
+| 3 | Train the hit head on 45 matches, validate on 5 | D2 | frame AP and localization within ±0.4 s reported |
+| 4 | Run the detector on FBBench clips | D2 | 0 decode errors; detected peaks correlate with gold hit counts on the 200 hitting-count questions (diagnostic only) |
+| 5 | 500-question hit-centric arm | D4 | exactly K_q frames per question, traces written |
+
+**Gate B1** — two levels, and this is the important design choice:
+
+1. **Selection level (cheap, no VLM):** on 20K val, hit coverage (fraction of
+   annotated hits with a selected frame within ±0.25 s) is higher than uniform
+   at equal K. This isolates the sampler from the model.
+2. **Accuracy level:** on 500 FBBench questions, hit-centric beats uniform on
+   Action at equal K_q, paired McNemar p < 0.10.
+
+If coverage wins and accuracy does not, the sampler is fine and the VLM is the
+bottleneck — say so and keep the baseline. If coverage loses, the reproduction
+is wrong: fix it before comparing anything to it. Never quote the paper's
+42.06% as our baseline (rule 7).
+
+Estimated cost, to be validated in the first hour: feature pass 1–2 h T4,
+head training minutes, 500-question inference ≈1.5 h.
+
+### W3 · 22–28 Dec — the agent on the real model
+
+Low-availability week if exams land here; everything is code and queue, nobody
+watches a GPU.
+
+| # | Task | Owner | Acceptance |
+|---|---|---|---|
+| 1 | Real planner/reflector JSON on Qwen3-VL, one deterministic repair retry | D3 | parse-failure rate is logged and < 10% on 20 questions |
+| 2 | Observer honours `resolution` / `crop`; per-frame `<t seconds>` markers passed explicitly; model-reported spans clamped to shown frames and flagged when out of range | D3 | a span pointing at a frame never shown is visible in the trace |
+| 3 | 20-question end-to-end smoke on Kaggle | D2 | 0 uncaught errors, tokens and frames logged per call, no trace over K_q |
+
+Why the timestamp work: at 2 FPS the model's own time markers are ~1 s apart,
+and evidence spans feed both the re-plan and the citations. A citation that
+points at 1.26–1.66 s must be checkable. Pass the true timestamps; do not let
+the processor fall back to its default fps.
+
+### W4 · 29 Dec – 4 Jan — first real comparison, screening scale
+
+| # | Task | Owner | Acceptance |
+|---|---|---|---|
+| 1 | 500 questions × five arms, same questions, same pool | D4 | one JSONL per arm, resumable, 0 errors |
+| 2 | Harness-equivalence check vs `e06` | D4 | uniform-K within ±2 pts overall, per domain within ±3 |
+| 3 | K-sweep: agent-K vs uniform-K at K ∈ {8, 16, 25} | D4 | three paired points per domain |
+
+**Gate W4** — the four-arm table exists with CIs, and the harness check
+passed. If the harness check fails, stop: a comparison across harnesses is not
+a result.
+
+### W5 · 5–11 Jan — faithfulness and ablations
+
+| # | Task | Owner | Acceptance |
+|---|---|---|---|
+| 1 | Text-level necessity on 150 stratified questions, replayed from traces | D4 | cited, random-matched, filler, reprompt-floor all reported |
+| 2 | Choices-only and closed-book baselines | D4 | both on the same 150 |
+| 3 | Calibration: Brier (primary), ECE (secondary, fixed equal-mass bins), reliability figure | D4 | bootstrap CIs, AUROC alongside |
+| 4 | Ablations: planner on/off, reflector on/off, rounds 1/2/3 at fixed total K | D3/D4 | each ablation is a row, not a paragraph |
+
+No re-running the loop for faithfulness — replay the saved traces. That keeps
+the number attributable to the trace and costs minutes, not GPU hours.
+
+### W6 · 12–15 Jan — freeze, full run, tables
+
+| # | Task | Owner | Acceptance |
+|---|---|---|---|
+| 1 | Full 2,413 agent run (or ≥1,200 stratified) | D2 | 0 errors, every question has a trace |
+| 2 | Manifest rows for every arm; STATUS section; tables | D1 | no row, no report (rule 10) |
+| 3 | Worked example: one rally, plan → evidence → reflection → answer → citation | D3 | the same format as `results/loop_demo_slide.md`, now with real evidence |
+| 4 | Limitations slide, written before the deck | All | includes the open-ended gap, Position at chance, and the fidelity floor |
+
+Freeze Wed 13 Jan. Rehearse Fri 15 Jan.
+
+---
+
+## 4 · What the Review 3 tables look like
+
+**Table 1 — the comparison (per domain, never overall alone).**
+
+| Method | Count | Action | Position | Cognition | Overall | Frames/q | Tokens/q | Rounds |
+|---|---|---|---|---|---|---|---|---|
+| Uniform 2 FPS (e06) | 40.7 | 24.5 | 20.2 | 48.5 | 33.7 | 14.0 | 2,786 | 1 |
+| Uniform-K (new harness) | | | | | | | | 1 |
+| Random-K | | | | | | | | 1 |
+| Hit-centric-K (ours) | | | | | | | | 1 |
+| **Agent-K (ours)** | | | | | | | | 1–3 |
+
+**Table 2 — the Pareto curve.** Accuracy vs K at K ∈ {8, 16, 25}, uniform vs
+agent, per domain. This is what makes "chosen better" visible rather than
+asserted.
+
+**Table 3 — faithfulness.**
+
+| Measure | Value | Control / floor |
+|---|---|---|
+| flip rate, cited | | re-prompt floor: |
+| flip rate, random-matched | | filler: |
+| gap (cited − random) | | 95% CI |
+| sufficiency (cited only) | | |
+| abstain rate per condition | | |
+| choices-only / closed-book accuracy | | |
+
+---
+
+## 5 · Descope ladder — numeric triggers, decided now
+
+| Trigger | Cut |
+|---|---|
+| Hit detector not validated by **22 Dec** | Ship the gold-hit variant as a **20K-only upper bound** and compare agent vs uniform on FBBench. State the missing arm in the deck. Do not substitute a motion heuristic and call it their baseline. |
+| Full 2,413 run not affordable by **11 Jan** | Run 1,200 stratified; widen the stated CIs; label it. |
+| Agent shows no accuracy gain at screening | Pre-registered pivot: efficiency + faithfulness become the headline, the Pareto curve is the result. Both stand alone. |
+| Quota < 10 h in any week | Drop agent-unlimited and the rounds ablation; keep the four main arms. |
+
+**Never cut:** budget equality, the random control, the re-prompt floor, the
+manifest. Those four are what make the January and March numbers trustworthy.
+
+---
+
+## 6 · Risks
+
+| Risk | Detect by | Response |
+|---|---|---|
+| Hit-centric reproduction fails | Gate B1 coverage metric | Fix the detector before comparing; the coverage metric tells you whether it is the sampler or the VLM |
+| Prompt tuning contaminates FBBench | someone edits `prompts/*.txt` and re-runs a FBBench arm | Develop prompts on the 20K dev set only (Decision 1); FBBench runs are final-number runs |
+| The loop is slower than the quota allows | W4 timing on 500 questions | Measure s/question in the first 50; cap rounds at 2 if round 2 does not pay |
+| Agent gains are really just more tokens | random-K arm + token column | If agent ≈ random-K, the planner is not doing anything; report it |
+| Citations look good but are post-hoc | floor + filler control | Report the gap with its floor; never a bare flip rate |
+| JSON parse failures silently deflate accuracy | parse-failure rate logged per arm | Fail the run above 10%, do not score it |
+| `demo_clips` breaks the Kaggle clone | repo size in the kernel log | Task 0 in W1 |
+| Second full run overruns the review date | W6 checklist on 11 Jan | Freeze on what exists; a smaller honest table beats a late one |
+
+---
+
+## 7 · Decisions the team owes (recommendation first)
+
+1. **Prompt development set.** Rule 1 says FBBench is for final numbers. Prompt
+   iteration on FBBench questions would be training on the test set. *Recommend:
+   build a 150-question dev set from the 20K annotations (verify the `QA[]`
+   field first, ~2 h) and tune only there.* The Review 2 demo used FBBench
+   questions for plumbing only, which was fine; that stops being fine the
+   moment prompts start changing.
+2. **Budget definition.** *Recommend P1* (K_q per question, hard total cap)
+   over a flat 25, because of the 83% fact in §0.
+3. **Dense pool.** *Recommend decode-on-demand* (P3) over a 13 GB cache upload.
+   Revisit only if decode cost or determinism fails the W1 check.
+4. **Owners and dates.** Fill the D1–D4 row in `docs/ROADMAP.md` and this
+   file's header at the next standup. Only two of four members have commits so
+   far, so this plan proposes: **D1 Sabeeh** (data, frames, Kaggle datasets),
+   **D2 Vishal** (hit detector, inference, GPU scheduling), **D3 Amal** (agent,
+   prompts, loop), **D4 Gourilakshmi** (eval, stats, faithfulness) — confirm or
+   swap.
+5. **Open-ended questions.** *Recommend accepting rule 12 as unreachable this
+   cycle* and stating it in the limitations. One email to the authors costs
+   nothing; do not schedule around a reply.
+
+---
+
+## 8 · First 48 hours
+
+```bash
+git checkout -b phase/b2-agentic-loop origin/main
+python -m pytest tests/ -q                          # expect 50 passed, 16 skipped
+
+# Task 0: stop shipping 73 MB of demo jpgs
+printf '\n# demo clips are fetched, not committed\n/demo_clips/\n' >> .gitignore
+git rm -r --cached demo_clips >/dev/null
+git commit -m "repo: untrack demo_clips; regenerate with 05_loop_demo.py --fetch"
+
+# The three numbers the protocol depends on, re-derived on this machine
+python -c "
+import json; n=[json.loads(l)['n_frames'] for l in open('results/e06_full_Qwen3-VL-8B-Instruct.jsonl')]
+print('clips', len(n), 'K_q mean', sum(n)/len(n), 'under 25:', sum(1 for x in n if x<25))"
+```
+
+Then, in order: the dense-pool check on the 11 cached demo clips, the protocol page,
+the budget cap plus its test, and the oracle/random check in the agent harness.
+Nothing touches a GPU until the oracle scores exactly 100.0% and random lands
+between 20% and 30%.
