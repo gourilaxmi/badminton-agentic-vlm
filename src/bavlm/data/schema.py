@@ -88,7 +88,9 @@ class Trace:
     cited: list[str] = field(default_factory=list)   # eids the answer cites
     answer: str = ""
     explanation: str = ""
-    frames_used: int = 0
+    frames_used: int = 0            # total frames shown (touches, re-looks counted)
+    frame_touches: int = 0          # alias of frames_used, reported as touches
+    unique_frames: int = 0          # distinct frames across all rounds (hard cap K_q)
     input_tokens: int = 0
     wall_seconds: float = 0.0
 
