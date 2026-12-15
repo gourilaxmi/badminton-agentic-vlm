@@ -239,10 +239,11 @@ def ensure_frames(clip_ids: list[str], clips_dir: pathlib.Path,
     Returns (frames root, clip ids that failed, note).
     """
     from huggingface_hub import hf_hub_download
+    import shutil
 
     if str(SCRIPT_DIR) not in sys.path:
         sys.path.insert(0, str(SCRIPT_DIR))
-    from extract_frames import read_frames, save_frames  # same cache contract
+    from extract_frames import extract_one
 
     videos = clips_dir / "videos"
     frames_root = clips_dir / "frames"
@@ -254,18 +255,17 @@ def ensure_frames(clip_ids: list[str], clips_dir: pathlib.Path,
             try:
                 src = hf_hub_download(FBBENCH_REPO, CLIP_PATTERN.format(clip_id=cid),
                                       repo_type="dataset", revision=FBBENCH_REVISION)
-                dest.write_bytes(pathlib.Path(src).read_bytes())
+                shutil.copyfile(src, dest)
             except Exception as e:                          # noqa: BLE001
                 failed.append(f"{cid} ({type(e).__name__})")
                 continue
-        if not any((frames_root / cid).glob("*.jpg")):
-            picked, _src_fps, _method = read_frames(dest, fps)
-            if not picked:
-                failed.append(f"{cid} (no frames decoded)")
-                continue
-            save_frames(picked, frames_root / cid, fps, size, quality=88)
+        out_dir = frames_root / cid
+        _, n_frames, status = extract_one(dest, frames_root, fps, size)
+        if n_frames == 0:
+            failed.append(f"{cid} ({status})")
+            continue
         print(f"  clip {i}/{len(clip_ids)} {cid}: "
-              f"{len(list((frames_root / cid).glob('*.jpg')))} frames cached")
+              f"{len(list(out_dir.glob('*.jpg')))} frames cached")
 
     note = (f"real frames: {fps:g} fps frame cache of the FBBench clip at revision "
             f"{FBBENCH_REVISION[:8]}, short side {size}px; answers still come from "
