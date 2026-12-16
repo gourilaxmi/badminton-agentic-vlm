@@ -42,8 +42,7 @@ import numpy as np  # noqa: E402
 
 from bavlm.data.splits import load_rallies, match_split, benchmark_videos  # noqa: E402
 from bavlm.sampling.hit_centric import (  # noqa: E402
-    gold_hit_frames, gold_hit_times, hit_coverage, hit_centric_indices,
-    soft_hit_labels, uniform_k_indices,
+    hit_coverage, hit_centric_indices, uniform_k_indices,
 )
 from bavlm.sampling.uniform import uniform_indices  # noqa: E402
 
