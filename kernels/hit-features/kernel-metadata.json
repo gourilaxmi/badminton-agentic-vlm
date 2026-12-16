@@ -1,0 +1,15 @@
+{
+  "id": "gourilakshmi05/badminton-hit-features",
+  "title": "FineBadminton hit features",
+  "code_file": "hit_features.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": ["gourilakshmi05/bavlm-src"],
+  "competition_sources": [],
+  "kernel_sources": ["gourilakshmi05/finebadminton-frame-cache"],
+  "model_sources": ["MCG-NJU/videomae-base"]
+}
