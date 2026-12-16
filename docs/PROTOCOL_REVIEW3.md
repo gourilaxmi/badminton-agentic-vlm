@@ -114,29 +114,47 @@ Then verify no trace has `unique_frames > K_q` for its question (the script prin
 
 ## Dense pool check (exact)
 
-On one demo clip, decode at native fps and check that its 2 FPS subsample carries the same timestamps as a 2 FPS cache built by `extract_frames.extract_one`:
+On every cached demo clip, decode at native fps and check that its 2 FPS
+subsample carries the same timestamps as a 2 FPS cache built by
+`extract_frames.extract_one`, and that every filename matches
+`{index:03d}_{ms:07d}.jpg`:
 
 ```bash
 PYTHONIOENCODING=utf-8 python - <<'PY'
-import sys, tempfile
+import re, sys, tempfile
 from pathlib import Path
 sys.path.insert(0, 'src'); sys.path.insert(0, 'scripts')
 from extract_frames import extract_one
 from bavlm.data.frames import FramePool
-video = Path('demo_clips/videos/<clip>.mp4')   # replace <clip>
-tmp = Path(tempfile.mkdtemp())
-cid, n, _ = extract_one(video, tmp, 2.0, 448)
-committed = sorted((tmp / cid).glob('*.jpg'))
-pool = FramePool(tmp / 'dense', max_clips=None)
-dense = pool.get(video)
-sub = FramePool.subsample(dense, 2.0)
-def ms(p): return p.stem.split('_')[1]
-print('committed', len(committed), 'subsampled', len(sub))
-print('same timestamps:', [ms(p) for p in sub] == [ms(p) for p in committed])
+
+pat = re.compile(r'^\d{3}_\d{7}\.jpg$')
+videos = sorted(Path('demo_clips/videos').glob('*.mp4'))
+assert len(videos) == 11, len(videos)
+all_ok = True
+for video in videos:
+    tmp = Path(tempfile.mkdtemp())
+    cid, n, status = extract_one(video, tmp, 2.0, 448)
+    committed = sorted((tmp / cid).glob('*.jpg'))
+    pool = FramePool(tmp / 'dense', max_clips=None)
+    dense = pool.get(video)
+    sub = FramePool.subsample(dense, 2.0)
+    def ms(p): return p.stem.split('_')[1]
+    same_ts = [ms(p) for p in sub] == [ms(p) for p in committed]
+    contract = (all(pat.match(p.name) for p in committed)
+                and all(pat.match(p.name) for p in dense)
+                and all(pat.match(p.name) for p in sub))
+    ok = same_ts and contract and status in ('ok', 'skipped')
+    all_ok = all_ok and ok
+    print(video.stem, 'committed', len(committed), 'subsampled', len(sub),
+          'same_ts', same_ts, 'contract', contract, 'status', status,
+          'OK' if ok else 'FAIL')
+print('ALL OK:', all_ok, 'clips:', len(videos))
+assert all_ok
 PY
 ```
 
-Pass condition: same timestamps true for every one of the 11 cached demo clips, and every filename matches `{index:03d}_{ms:07d}.jpg`.
+Pass condition: `ALL OK: True` for all 11 cached demo clips, and every filename
+matches `{index:03d}_{ms:07d}.jpg`.
 
 ## Rules that bind this protocol
 
@@ -149,7 +167,7 @@ Rules 1, 4, 5, 7, 9, 10, 12 from `CLAUDE.md`. In particular: equal frame budget 
 | Count | 40.7 | 20.31 |
 | Action | 24.5 | 11.12 |
 | Position | 20.2 | 10.62 |
-| Cognition | 48.5 | 48.5 |
+| Cognition | 48.5 | 15.72 |
 | Overall | 33.7 | 13.99 |
 ```
 
