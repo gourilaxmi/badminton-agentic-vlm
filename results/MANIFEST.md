@@ -17,6 +17,17 @@ One row per reported run. A number without a row here does not go in the report.
 | 2026-10-18 10:19 UTC | e07_loop_demo (**qualitative, no accuracy claimed**) | mock:agent | agentic loop, budget 25/round, max 3 rounds | 0 (no cache) | FBBench n=10 | see git log | loop_demo_traces.jsonl |
 | 2026-12-16 | w2_gold_coverage (selection-level, gate B1) | n/a (gold hits) | hit-centric (gold anchors) | min(25,n) | 20K val (5 matches, 168 rallies) | 1dcb02c | hit_coverage.json |
 | 2026-12-26 | w2_hit_centric_arm (kernel v18; detector head v2, val frame AP 0.5518) | Qwen/Qwen3-VL-8B-Instruct | hit-centric (detected peaks, 0.3 s min distance) | K_q = min(25,n) | FBBench n=500 | 7edaf42 | hit_centric_arm.jsonl, hit_centric_arm_scores.json, hit_centric_detector_manifest.json (overall 0.3260; action 0.2460, cognition 0.4839, count 0.4113, position 0.1667) |
+| 2026-12-26 | w2_gate_b1_uniform_ref (e06_full rows for the 500 w2_hit_centric_arm qids, equal K_q per question) | Qwen/Qwen3-VL-8B-Instruct | uniform 2 FPS, short side 448, cap 25 | 14.8 avg (same as arm) | FBBench n=500 | 3c641a3 | e06_full_Qwen3-VL-8B-Instruct.jsonl subset (overall 0.3440; action 0.2778, cognition 0.5000, count 0.4113, position 0.1905) |
+
+**2026-12-26 W2 gate B1 accuracy note (500 FBBench questions, paired by qid):**
+hit-centric arm vs uniform e06 on the same questions and same K_q per question
+(0 frame mismatches, 0 token mismatches). Overall 0.3260 vs 0.3440
+(delta -0.0180). Per domain: action 0.2460 vs 0.2778, cognition 0.4839 vs
+0.5000, count 0.4113 vs 0.4113, position 0.1667 vs 0.1905. Paired McNemar,
+Action: b=4 (arm wins), c=8 (uniform wins), exact two-sided p=0.388. Gate B1
+accuracy level is not met; hit-centric is not better than uniform. Source rows:
+`hit_centric_arm.jsonl` and the matching `e06_full_Qwen3-VL-8B-Instruct.jsonl`
+rows.
 
 ## Dataset revisions
 
