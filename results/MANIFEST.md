@@ -16,19 +16,26 @@ One row per reported run. A number without a row here does not go in the report.
 | 2026-10-18 09:13 UTC | e06_full | Qwen/Qwen3-VL-8B-Instruct | uniform 2 FPS, short side 448, cap 25 | 14.0 avg | FBBench n=2413 | 3c641a3 | e06_full_Qwen3-VL-8B-Instruct.jsonl |
 | 2026-10-18 10:19 UTC | e07_loop_demo (**qualitative, no accuracy claimed**) | mock:agent | agentic loop, budget 25/round, max 3 rounds | 0 (no cache) | FBBench n=10 | see git log | loop_demo_traces.jsonl |
 | 2026-12-16 | w2_gold_coverage (selection-level, gate B1) | n/a (gold hits) | hit-centric (gold anchors) | min(25,n) | 20K val (5 matches, 168 rallies) | 1dcb02c | hit_coverage.json |
-| 2026-12-26 | w2_hit_centric_arm (kernel v18; detector head v2, val frame AP 0.5518) | Qwen/Qwen3-VL-8B-Instruct | hit-centric (detected peaks, 0.3 s min distance) | K_q = min(25,n) | FBBench n=500 | 7edaf42 | hit_centric_arm.jsonl, hit_centric_arm_scores.json, hit_centric_detector_manifest.json (overall 0.3260; action 0.2460, cognition 0.4839, count 0.4113, position 0.1667) |
+| 2026-12-26 | w2_hit_centric_arm (kernel v19; detector head v2, val frame AP 0.5518; fixed sampler, peak threshold 0.25) | Qwen/Qwen3-VL-8B-Instruct | hit-centric (detected peaks, 0.3 s min distance, 0.25 threshold) | K_q = min(25,n) | FBBench n=500 | bb2d14c + a650d2c | hit_centric_arm.jsonl, hit_centric_arm_scores.json, hit_centric_detector_manifest.json, hit_centric_detector_outputs.jsonl (overall 0.3220; action 0.2540, cognition 0.5000, count 0.3548, position 0.1825) |
 | 2026-12-26 | w2_gate_b1_uniform_ref (e06_full rows for the 500 w2_hit_centric_arm qids, equal K_q per question) | Qwen/Qwen3-VL-8B-Instruct | uniform 2 FPS, short side 448, cap 25 | 14.8 avg (same as arm) | FBBench n=500 | 3c641a3 | e06_full_Qwen3-VL-8B-Instruct.jsonl subset (overall 0.3440; action 0.2778, cognition 0.5000, count 0.4113, position 0.1905) |
 | 2026-12-26 | w2_detected_coverage (selection-level, gate B1) | n/a (detected peaks, head v2) | hit-centric (detected peaks) vs uniform | K_q = min(25, round(duration_s*2)) per rally, mean 16.8 | 20K val (5 matches, 168 rallies) | e61310a + bb2d14c | hit_coverage_detected.json (re-derived by scripts/08_w2_coverage.py; baseline 0.8227 vs uniform 0.9645; after sampler fix contact-start coverage 0.9701 vs uniform 0.9645, midpoint 0.6749 vs 0.9526, gold-anchor midpoint 0.9959) |
 
-**2026-12-26 W2 gate B1 accuracy note (500 FBBench questions, paired by qid):**
+**2026-12-26 W2 gate B1 accuracy note (500 FBBench questions, paired by qid, fixed sampler, kernel v19):**
 hit-centric arm vs uniform e06 on the same questions and same K_q per question
-(0 frame mismatches, 0 token mismatches). Overall 0.3260 vs 0.3440
-(delta -0.0180). Per domain: action 0.2460 vs 0.2778, cognition 0.4839 vs
-0.5000, count 0.4113 vs 0.4113, position 0.1667 vs 0.1905. Paired McNemar,
-Action: b=4 (arm wins), c=8 (uniform wins), exact two-sided p=0.388. Gate B1
-accuracy level is not met; hit-centric is not better than uniform. Source rows:
-`hit_centric_arm.jsonl` and the matching `e06_full_Qwen3-VL-8B-Instruct.jsonl`
-rows.
+(0 frame mismatches, 0 unparsed). Overall 0.3220 vs 0.3440
+(delta -0.0220), paired McNemar b=20 (arm wins), c=31 (uniform wins), exact
+p=0.1608. Per domain: action 0.2540 vs 0.2778 (b=7, c=10, p=0.6291),
+cognition 0.5000 vs 0.5000 (b=6, c=6, p=1.0), count 0.3548 vs 0.4113
+(b=2, c=9, p=0.0654), position 0.1825 vs 0.1905 (b=5, c=6, p=1.0).
+Gate B1 accuracy level is not met; hit-centric is not better than uniform. The
+stale pre-fix arm (kernel v18) was 0.3260 overall, so the fix changed the
+result by -0.0040. With the 0.25 threshold the detector finds more peaks
+(mean 32.4 per question, old 22.8), and count is lower than uniform. Detector
+manifest: 0 errors, val frame AP 0.5518, peak recall 0.9901 / precision 0.9688
+within 0.4 s, hit-count diagnostic Pearson 0.9096 on 42 questions (mean 11.357
+detected peaks vs 8.048 gold). Source rows: `hit_centric_arm.jsonl`,
+`hit_centric_detector_outputs.jsonl` and the matching
+e06_full_Qwen3-VL-8B-Instruct.jsonl rows.
 
 **2026-12-26 W2 gate B1 selection note (20K val, 168 rallies, same K_q per rally, mean K_q 16.8):**
 hit coverage = fraction of gold hits with a selected frame within 0.25 s.
@@ -41,8 +48,8 @@ After the fix (commit bb2d14c): hit-centric 0.9701 vs uniform 0.9645 against hit
 contacts, 0.6749 vs 0.9526 against midpoints, gold anchors (midpoints) 0.9959.
 Higher on 20 rallies, lower on 25, equal on 123; paired mean difference
 +0.57 pt (95% CI +-1.65 pt). Gate B1 selection level passes on the point
-estimate, with a small margin. The accuracy-level arm ran before this fix and
-is stale until the detector and arm stages are re-run. The earlier gold check
+estimate, with a small margin. The accuracy-level arm was then re-run with the
+fixed sampler (kernel v19, commit a650d2c); see the accuracy note above. The earlier gold check
 (hit 0.9633 vs uniform 0.9384) used K = min(25, n) and native-frame dense
 indices, so it is not the same setting.
 

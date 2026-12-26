@@ -305,11 +305,20 @@ is wrong: fix it before comparing anything to it. Never quote the paper's
   is already near the ceiling at ±0.25 s and the head localises about 3.3 % of
   hits 0.3–0.4 s off. The earlier gold check (hit 0.9633 vs uniform 0.9384)
   used K = min(25, n) and native frames, so it is a different setting.
-- Accuracy level (stale: the arm ran before this fix): 500 FBBench questions,
-  `results/hit_centric_arm.jsonl` vs e06 on the same 500 qids: overall 0.3260
-  vs 0.3440, Action 0.2460 vs 0.2778, paired McNemar exact p = 0.388. Re-run
-  the detector and arm stages with the fixed sampler before reading this as
-  the hit-centric baseline. Do not use the stale arm as the baseline.
+- Accuracy level (kernel v19, fixed sampler, peak threshold 0.25,
+  `results/hit_centric_arm.jsonl` vs e06 on the same 500 qids, commit a650d2c):
+  overall **0.3220** vs **0.3440** (delta -0.0220, paired McNemar b=20 / c=31,
+  exact p=0.1608). Per domain: Action 0.2540 vs 0.2778 (b=7 / c=10,
+  p=0.6291), Cognition 0.5000 vs 0.5000 (b=6 / c=6, p=1.0), Count 0.3548 vs
+  0.4113 (b=2 / c=9, p=0.0654), Position 0.1825 vs 0.1905 (b=5 / c=6,
+  p=1.0). 0 frame mismatches, 0 unparsed. Detector: 0 errors, mean 32.4
+  peaks per question (old 22.8 at threshold 0.5), hit-count diagnostic
+  Pearson 0.9096 on 42 questions. The accuracy level of gate B1 is not met.
+  The earlier arm (kernel v18, pre-fix) was 0.3260 overall; do not use it.
+  With the fixed sampler and peak threshold 0.25, hit-centric is still not
+  better than uniform on Action, and it is lower on Count. The peak threshold
+  stays at 0.25: it was chosen on train-split coverage, where the gain
+  flattens at 0.25, and the val gate check does not support a change.
 
 Estimated cost, to be validated in the first hour: feature pass 1–2 h T4,
 head training minutes, 500-question inference ≈1.5 h.
