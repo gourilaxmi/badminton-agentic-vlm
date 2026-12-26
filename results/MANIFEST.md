@@ -16,7 +16,7 @@ One row per reported run. A number without a row here does not go in the report.
 | 2026-10-18 09:13 UTC | e06_full | Qwen/Qwen3-VL-8B-Instruct | uniform 2 FPS, short side 448, cap 25 | 14.0 avg | FBBench n=2413 | 3c641a3 | e06_full_Qwen3-VL-8B-Instruct.jsonl |
 | 2026-10-18 10:19 UTC | e07_loop_demo (**qualitative, no accuracy claimed**) | mock:agent | agentic loop, budget 25/round, max 3 rounds | 0 (no cache) | FBBench n=10 | see git log | loop_demo_traces.jsonl |
 | 2026-12-16 | w2_gold_coverage (selection-level, gate B1) | n/a (gold hits) | hit-centric (gold anchors) | min(25,n) | 20K val (5 matches, 168 rallies) | 1dcb02c | hit_coverage.json |
-| 2026-12-26 | w2_hit_centric_arm (kernel v18; detector head v2, val frame AP 0.5518) | Qwen/Qwen3-VL-8B-Instruct | hit-centric (detected peaks, 0.3 s min distance) | K_q = min(25,n) | FBBench n=500 | 887a66c | hit_centric_arm.jsonl (overall 0.3260; action 0.2460, cognition 0.4839, count 0.4113, position 0.1667) |
+| 2026-12-26 | w2_hit_centric_arm (kernel v18; detector head v2, val frame AP 0.5518) | Qwen/Qwen3-VL-8B-Instruct | hit-centric (detected peaks, 0.3 s min distance) | K_q = min(25,n) | FBBench n=500 | 7edaf42 | hit_centric_arm.jsonl (overall 0.3260; action 0.2460, cognition 0.4839, count 0.4113, position 0.1667) |
 
 ## Dataset revisions
 
