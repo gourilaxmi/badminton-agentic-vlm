@@ -139,9 +139,11 @@ def evaluate_detector(model, items: list, device: str) -> dict:
             probs_list.append(p)
             contacts_list.append(label_contacts(item["labels"]))
     fps = w2.FPS_FEAT / w2.STRIDE
+    ap0 = frame_ap(probs_list, contacts_list, 0)
+    ap1 = frame_ap(probs_list, contacts_list, 1)
     out = {
-        "frame_ap": None if frame_ap(probs_list, contacts_list, 0) is None else round(frame_ap(probs_list, contacts_list, 0), 4),
-        "frame_ap_tol1": None if frame_ap(probs_list, contacts_list, 1) is None else round(frame_ap(probs_list, contacts_list, 1), 4),
+        "frame_ap": None if ap0 is None else round(ap0, 4),
+        "frame_ap_tol1": None if ap1 is None else round(ap1, 4),
     }
     out.update(peak_metrics(probs_list, contacts_list, fps))
     return out

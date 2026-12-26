@@ -1,0 +1,32 @@
+{
+  "n_questions": 500,
+  "n_errors": 0,
+  "mean_peaks": 22.794,
+  "val_loss": 0.5186940820976382,
+  "val_metrics": {
+    "frame_ap": 0.5518,
+    "frame_ap_tol1": 0.8366,
+    "n_contacts": 1615,
+    "recall_within_0.4s": 0.9901,
+    "n_peaks": 1632,
+    "peak_precision_within_0.4s": 0.9688,
+    "loc_median_s": 0.0,
+    "loc_within_0.4s": 1.0
+  },
+  "feature_version": 2,
+  "target": {
+    "kind": "point_start",
+    "radius_steps": 3
+  },
+  "params": 1182465,
+  "fps_feat": 15.0,
+  "stride": 2,
+  "clip_len": 16,
+  "revision": "ff86093a51efdf9a243a0635704952d404e99e52",
+  "hitcount_diagnostic": {
+    "n": 42,
+    "pearson_peaks_vs_gold": 0.9069,
+    "mean_detected_peaks": 11.048,
+    "mean_gold_count": 8.048
+  }
+}

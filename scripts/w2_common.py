@@ -36,7 +36,7 @@ LR = 1e-3
 # temporal signal left: within-rally std ~0.007). v2 = mean over the spatial
 # tokens of every 2-frame tubelet group, so each feature step is 0.13 s wide.
 FEATURE_VERSION = 2
-# Head layout version. 1 = transformer encoder (did not fit the train rails),
+# Head layout version. 1 = transformer encoder (did not fit the train rallies),
 # 2 = residual temporal conv encoder.
 HEAD_VERSION = 2
 # Soft target around each hit contact: triangle of +/-0.4 s in feature steps.
@@ -281,9 +281,12 @@ def _slice_features(hidden, take: int, t_slices: int):
         # (B, T*H*W, D): average the spatial tokens of every temporal tubelet
         return hidden.view(take, t_slices, -1, hidden.shape[-1]).mean(dim=2)
     # Fallback for models without a tubelet grid: one pooled vector per clip.
-    vec = hidden.mean(dim=1) if hidden.dim() == 3 else hidden
-    if vec.dim() == 1:
-        vec = vec.unsqueeze(0)
+    if hidden.dim() == 3:
+        vec = hidden.mean(dim=1)
+    elif hidden.dim() == 2:
+        vec = hidden
+    else:
+        vec = hidden.reshape(take, 1, -1).mean(dim=1)
     return vec.unsqueeze(1)
 
 
