@@ -276,6 +276,27 @@ bottleneck — say so and keep the baseline. If coverage loses, the reproduction
 is wrong: fix it before comparing anything to it. Never quote the paper's
 42.06% as our baseline (rule 7).
 
+**Gate B1 outcome (26 Dec) — not met at either level.**
+
+- Selection level (detected peaks, head version 2, 168 val rallies, same K_q
+  per rally, mean K_q 16.8, `scripts/08_w2_coverage.py`,
+  `results/hit_coverage_detected.json`): hit-centric coverage **0.8227**
+  against hit contacts and **0.6475** against hit interval midpoints, against
+  uniform **0.9645** / **0.9526** (±0.25 s). Uniform is higher on 129 rallies,
+  hit-centric on 10. Gold anchors (midpoints) reach 0.9239, also below uniform
+  at this K_q. Cause of the gap: the M ≤ K_q // 2 anchor cap covers at most 8
+  of ~9.6 hits, and 2 FPS uniform frames are 0.5 s apart, so with a ±0.25 s
+  tolerance uniform already covers almost every instant. The earlier gold
+  check (hit 0.9633 vs uniform 0.9384) used K = min(25, n) and native frames,
+  so it is a different setting.
+- Accuracy level (500 FBBench questions, `results/hit_centric_arm.jsonl` vs
+  e06 on the same 500 qids): overall 0.3260 vs 0.3440, Action 0.2460 vs
+  0.2778, paired McNemar exact p = 0.388. No domain is better.
+- Consequence: the reproduction is wrong, so it must not be used as the
+  baseline yet. Next step is a sampler/detector fix (anchor cap, peak
+  placement, tolerance-matched coverage), then re-run this check before any
+  VLM comparison. This is not a VLM bottleneck case.
+
 Estimated cost, to be validated in the first hour: feature pass 1–2 h T4,
 head training minutes, 500-question inference ≈1.5 h.
 
