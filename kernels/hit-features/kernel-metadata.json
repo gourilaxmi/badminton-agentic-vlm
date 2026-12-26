@@ -1,5 +1,5 @@
 {
-  "id": "gourilakshmi05/badminton-hit-features",
+  "id": "amalvpratish/finebadminton-hit-features",
   "title": "FineBadminton hit features",
   "code_file": "hit_features.ipynb",
   "language": "python",
@@ -8,8 +8,8 @@
   "enable_gpu": true,
   "enable_tpu": false,
   "enable_internet": true,
-  "dataset_sources": ["gourilakshmi05/bavlm-src"],
+  "dataset_sources": ["amalvpratish/bavlm-src", "amalvpratish/bavlm-w2-features"],
   "competition_sources": [],
-  "kernel_sources": ["gourilakshmi05/finebadminton-frame-cache"],
-  "model_sources": ["MCG-NJU/videomae-base"]
+  "kernel_sources": [],
+  "model_sources": []
 }

@@ -25,6 +25,7 @@ import numpy as np
 MIN_ANCHOR_DISTANCE_S = 0.3
 PEAK_THRESHOLD = 0.5
 DEFAULT_TOLERANCE_S = 0.25
+POINT_TARGET_RADIUS_S = 0.4
 
 
 # ----------------------------------------------------------------- helpers
@@ -340,6 +341,28 @@ def soft_hit_labels(intervals: Any, n_frames: int, fps: float = 1.0) -> np.ndarr
     return labels
 
 
+def point_hit_labels(contacts: Sequence[int], n_frames: int, radius: int = 3) -> np.ndarray:
+    """Soft target: a triangle peaking at 1.0 on each hit contact step.
+
+    The 20K hit intervals tile each rally back to back, so the contact is the
+    start of the interval, not its midpoint. The midpoint label put the peak
+    up to half a shot segment (~0.6 s) away from the contact and never lined
+    up with the motion signal in VideoMAE features. The falloff radius (default
+    3 steps = 0.4 s at 7.5 steps/s) matches the W2 +-0.4 s tolerance.
+    """
+    labels = np.zeros(n_frames, dtype=np.float64)
+    if n_frames <= 0:
+        return labels
+    r = max(1, int(radius))
+    for c in contacts:
+        c = int(c)
+        for j in range(max(0, c - r), min(n_frames - 1, c + r) + 1):
+            v = 1.0 - abs(j - c) / float(r)
+            if v > labels[j]:
+                labels[j] = v
+    return labels
+
+
 def pick_peaks(probs: Sequence[float], fps: float,
                min_distance_s: float = MIN_ANCHOR_DISTANCE_S,
                threshold: float = PEAK_THRESHOLD) -> list[int]:
@@ -379,6 +402,7 @@ __all__ = [
     "hit_centric_indices",
     "hit_coverage",
     "pick_peaks",
+    "point_hit_labels",
     "sample_from_probs",
     "soft_hit_labels",
     "uniform_k_indices",

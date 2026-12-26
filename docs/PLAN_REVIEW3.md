@@ -229,10 +229,11 @@ What the paper does **not** specify, and we must decide and state: the
 target convention, peak-picking, how many query frames per segment, and the
 encoder's depth. Our choices:
 
-- **Target.** Annotations are intervals (typically 15–35 frames). Contact :=
-  interval midpoint. Soft label: 1.0 at the midpoint, linear falloff to 0 at
-  the interval edges, 0 outside. (The paper's convention is unpublished; ours
-  is stated and ablated on the val match.)
+- **Target.** The 20K hit intervals tile each rally back to back, so the
+  contact is the interval start. Contact := first feature step of the hit
+  interval. Soft label: a triangle, 1.0 at the contact step and 0 at ±0.4 s
+  (earlier midpoint convention replaced: it put the peak half a shot segment
+  away from the contact and gave no usable frame AP).
 - **Peak-picking.** Local maxima with min distance 0.3 s, probability ≥ 0.5.
 - **Allocation.** M anchors + (K − M) query frames distributed across the M−1
   segments proportional to segment length, at least one each. **Cap M at K//2**
@@ -241,6 +242,16 @@ encoder's depth. Our choices:
   top up evenly from unused frames.
 - **Detector.** VideoMAE-B/16 features at 15 fps (stride 2) on the 45 train
   matches, cached once; head trained on the 5 val match only for early stop.
+  Features pool the 196 spatial tokens of every 2-frame tubelet group (a
+  0.13 s step), not the whole 16-frame clip; the clip mean erased the temporal
+  signal (within-rally std 0.007 against 0.015). Features are standardized
+  with train-split stats and centered per rally.
+- **Head (head version 2).** A residual 1-D conv encoder (3 layers, hidden
+  256, kernel 5) replaced the transformer encoder (head version 1). The
+  transformer did not fit the 1289 train rallies (train loss stayed near 0.65)
+  and gave val frame AP 0.1674. The conv head gives val frame AP **0.5518**
+  (base 0.137), peak recall 0.9901 and precision 0.9688 within 0.4 s, median
+  peak error 0.0 s.
 
 Tasks:
 
