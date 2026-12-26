@@ -1,27 +1,27 @@
 {
   "n": 500,
-  "overall": 0.326,
+  "overall": 0.322,
   "unparsed": 0,
   "by_domain": {
     "action": {
       "n": 126,
-      "accuracy": 0.246,
-      "sec_per_q": 5.054
+      "accuracy": 0.254,
+      "sec_per_q": 4.922
     },
     "cognition": {
       "n": 124,
-      "accuracy": 0.4839,
-      "sec_per_q": 5.46
+      "accuracy": 0.5,
+      "sec_per_q": 5.307
     },
     "count": {
       "n": 124,
-      "accuracy": 0.4113,
-      "sec_per_q": 7.862
+      "accuracy": 0.3548,
+      "sec_per_q": 7.808
     },
     "position": {
       "n": 126,
-      "accuracy": 0.1667,
-      "sec_per_q": 3.452
+      "accuracy": 0.1825,
+      "sec_per_q": 3.369
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "n_questions": 500,
   "n_errors": 0,
-  "mean_peaks": 22.794,
+  "mean_peaks": 32.416,
   "val_loss": 0.5186940820976382,
   "val_metrics": {
     "frame_ap": 0.5518,
@@ -25,8 +25,8 @@
   "revision": "ff86093a51efdf9a243a0635704952d404e99e52",
   "hitcount_diagnostic": {
     "n": 42,
-    "pearson_peaks_vs_gold": 0.9069,
-    "mean_detected_peaks": 11.048,
+    "pearson_peaks_vs_gold": 0.9096,
+    "mean_detected_peaks": 11.357,
     "mean_gold_count": 8.048
   }
 }
