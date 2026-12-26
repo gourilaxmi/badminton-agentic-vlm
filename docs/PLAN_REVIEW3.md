@@ -235,6 +235,9 @@ encoder's depth. Our choices:
   (earlier midpoint convention replaced: it put the peak half a shot segment
   away from the contact and gave no usable frame AP).
 - **Peak-picking.** Local maxima with min distance 0.3 s, probability ≥ 0.25.
+  The threshold was chosen on train-split coverage, not on the val gate check:
+  train coverage is 0.9731 at 0.5, 0.9757 at 0.4, 0.9781 at 0.3, 0.9790 at
+  0.25, 0.9796 at 0.2 (uniform 0.9553), so the gain flattens at 0.25.
 - **Allocation.** Every anchor (peak), up to K, plus (K − M) query frames
   distributed across the M−1 segments proportional to segment length, at least
   one each. If the sampler still yields fewer than K, top up evenly from unused
@@ -290,10 +293,10 @@ is wrong: fix it before comparing anything to it. Never quote the paper's
   anchor cap dropped 305 of 1615 val hits as anchors. The detector itself was
   not the limit (peak recall 0.9901 within 0.4 s, 54 hits have no peak within
   ±0.25 s).
-- Fix: integer intervals are frame indices (never seconds); anchors are kept up
-  to K (no cap); peak threshold 0.25 instead of 0.5 so weaker peaks use the
-  leftover budget before context frames; the arm and the coverage check now map
-  peaks to target frames and call `allocate` directly.
+- Fix: integer intervals are frame indices (never seconds); anchors are kept   up to K (no cap); peak threshold 0.25 instead of 0.5 so weaker peaks use the
+  leftover budget before context frames (chosen on train-split coverage, see
+  the peak-picking bullet); the arm and the coverage check now map peaks to
+  target frames and call `allocate` directly.
 - Selection level, after the fix: hit-centric **0.9701** against contacts vs
   uniform **0.9645** (midpoint convention 0.6749 vs 0.9526; gold anchors at
   midpoints 0.9959). Hit-centric is higher on 20 rallies, lower on 25, equal on
