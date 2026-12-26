@@ -319,6 +319,15 @@ is wrong: fix it before comparing anything to it. Never quote the paper's
   better than uniform on Action, and it is lower on Count. The peak threshold
   stays at 0.25: it was chosen on train-split coverage, where the gain
   flattens at 0.25, and the val gate check does not support a change.
+- Next step (descope ladder, applied 26 Dec; the detector was not validated
+  by 22 Dec, and Gate B1 says the coverage win with no accuracy win points to
+  the VLM, not the sampler): stop tuning the hit-centric arm and keep uniform
+  2 FPS e06 as the baseline. Report this fixed-sampler arm as measured and
+  not better than uniform. Run the 20K gold-hit variant as a **20K-only upper
+  bound** (coverage 0.9959 at midpoints already measured), and compare the
+  agent against **uniform on FBBench**. State in the deck that the
+  hit-centric arm is not validated as a baseline. Do not swap in a motion
+  heuristic and call it their baseline.
 
 Estimated cost, to be validated in the first hour: feature pass 1–2 h T4,
 head training minutes, 500-question inference ≈1.5 h.
