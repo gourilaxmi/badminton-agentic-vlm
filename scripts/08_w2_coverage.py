@@ -16,7 +16,7 @@ files and ``hit_detector.pt`` (see scripts/w2_common.py). Use ``--fetch`` to
 download them from the Kaggle kernel output first.
 
 Usage:
-    python scripts/08_w2_coverage.py --fetch --features .cache/w2 \
+    python scripts/08_w2_coverage.py --fetch --features <cache_dir> \
         --out results/hit_coverage_detected.json
 
     python scripts/08_w2_coverage.py --features /kaggle/working/w2 \
@@ -44,7 +44,7 @@ from bavlm.sampling.hit_centric import (  # noqa: E402
 )
 
 FPS15 = 15.0
-FPS_FEAT = 7.5
+FPS_STEP = 7.5  # feature step rate: 15 fps frames, stride 2
 STRIDE = 2
 TOL_S = 0.25
 CAP_K = 25
@@ -90,7 +90,7 @@ def _download(url: str, dst: pathlib.Path, header: dict[str, str]) -> None:
     dst.write_bytes(urllib.request.urlopen(req, timeout=300).read())
 
 
-def fetch_kaggle(features_dir: pathlib.Path, log) -> None:
+def fetch_kaggle(features_dir: pathlib.Path) -> None:
     """Fetch the val feature files and the detector from the kernel output."""
     header = _auth_header()
     files = _list_output(header)
@@ -98,7 +98,7 @@ def fetch_kaggle(features_dir: pathlib.Path, log) -> None:
     _download(files["w2/feature_manifest.json"], man_path, header)
     manifest = json.loads(man_path.read_text())
     val = [m for m in manifest if m.get("split") == "val"]
-    log(f"fetch: {len(val)} val rallies")
+    print(f"fetch: {len(val)} val rallies", flush=True)
     for m in val:
         name = pathlib.Path(m["file"]).name
         _download(files["w2/features/" + name], features_dir / "features" / name, header)
@@ -114,15 +114,9 @@ def cover(selected: list[int], points: list[int], tol: int) -> float:
 
 
 def feature_path(features_dir: pathlib.Path, entry: dict) -> pathlib.Path:
-    """Locate a feature .pt named in the manifest."""
+    """Locate a feature .pt named in the manifest (path relative or file name)."""
     rel = pathlib.Path(entry["file"])
-    candidates = [
-        features_dir / rel,
-        features_dir / "features" / rel,
-        features_dir / "features" / rel.name,
-        features_dir / rel.name,
-    ]
-    for c in candidates:
+    for c in (features_dir / rel, features_dir / "features" / rel.name):
         if c.exists():
             return c
     raise FileNotFoundError(f"feature file not found for {entry.get('rally_id')}: {rel}")
@@ -133,11 +127,10 @@ def rally_key(rally) -> str:
     return f"{rally.video.removesuffix('.mp4')}_{rally.start_frame}_{rally.end_frame}"
 
 
-def arm_selection(probs: np.ndarray, T: int, K: int, n15: int) -> list[int]:
+def arm_selection(peaks: list[int], T: int, K: int, n15: int) -> list[int]:
     """Detector peaks -> 15 fps frames, same rule as scripts/08_w2_arm.py."""
-    peaks = pick_peaks(probs, fps=FPS_FEAT, min_distance_s=0.3, threshold=0.5)
     sel: list[int] = []
-    for c in hit_centric_indices(T, FPS_FEAT, peaks, K):
+    for c in hit_centric_indices(T, FPS_STEP, peaks, K):
         fi = min(n15 - 1, max(0, c * STRIDE))
         if fi not in sel:
             sel.append(fi)
@@ -150,8 +143,10 @@ def arm_selection(probs: np.ndarray, T: int, K: int, n15: int) -> list[int]:
 
 
 def check(features_dir: pathlib.Path, annotations_dir: pathlib.Path,
-          detector_path: pathlib.Path, log) -> dict:
+          detector_path: pathlib.Path) -> dict:
     """Run the selection check and return the result dict."""
+    if not annotations_dir.exists():
+        raise SystemExit(f"annotations dir not found: {annotations_dir}")
     rallies = {rally_key(r): r for r in load_rallies(annotations_dir)}
     manifest = json.loads((features_dir / "feature_manifest.json").read_text())
     val = [m for m in manifest if m.get("split") == "val"]
@@ -162,7 +157,8 @@ def check(features_dir: pathlib.Path, annotations_dir: pathlib.Path,
     model.load_state_dict(sd)
     model.eval()
     vm = state.get("val_metrics") or {}
-    log(f"detector head_version={state.get('head_version')} val_frame_ap={vm.get('frame_ap')}")
+    print(f"detector head_version={state.get('head_version')} "
+          f"val_frame_ap={vm.get('frame_ap')}", flush=True)
 
     tol = int(round(TOL_S * FPS15))
     rows: list[dict] = []
@@ -186,15 +182,15 @@ def check(features_dir: pathlib.Path, annotations_dir: pathlib.Path,
             mids.append((s15 + e15) // 2)
 
         K = max(1, min(CAP_K, int(round(n15 / FPS15 * 2.0)), n15))
-        sel = arm_selection(probs, T, K, n15)
-        n_peaks = len(pick_peaks(probs, fps=FPS_FEAT, min_distance_s=0.3, threshold=0.5))
+        peaks = pick_peaks(probs, fps=FPS_STEP, min_distance_s=0.3, threshold=0.5)
+        sel = arm_selection(peaks, T, K, n15)
         sel_gold = allocate(n15, sorted(set(mids)), K)
         sel_uni = uniform_k_indices(n15, K)
         rows.append({
-            "K": K, "n_hits": len(hits), "n_peaks": n_peaks,
+            "K": K, "n_hits": len(hits), "n_peaks": len(peaks),
             "det_start": cover(sel, starts, tol), "uni_start": cover(sel_uni, starts, tol),
             "det_mid": cover(sel, mids, tol), "uni_mid": cover(sel_uni, mids, tol),
-            "gold_mid": cover(sel_gold, mids, tol), "gold_start": cover(sel_gold, starts, tol),
+            "gold_mid": cover(sel_gold, mids, tol),
         })
 
     def mean(key: str) -> float:
@@ -228,12 +224,11 @@ def main() -> int:
                     help="download val features + detector from the Kaggle kernel output")
     a = ap.parse_args()
 
-    log = lambda msg: print(msg, flush=True)  # noqa: E731
     a.features.mkdir(parents=True, exist_ok=True)
     if a.fetch:
-        fetch_kaggle(a.features, log)
+        fetch_kaggle(a.features)
     detector = a.detector or (a.features / "hit_detector.pt")
-    out = check(a.features, a.annotations, detector, log)
+    out = check(a.features, a.annotations, detector)
     print(json.dumps(out, indent=2))
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)
