@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from bavlm.eval.fbbench import load_questions, score  # noqa: E402
 from bavlm.models.backend import build_backend  # noqa: E402
-from bavlm.sampling.hit_centric import hit_centric_indices  # noqa: E402
+from bavlm.sampling.hit_centric import allocate  # noqa: E402
 import w2_common as w2  # noqa: E402
 
 
@@ -137,28 +137,17 @@ def main() -> int:
                 continue
 
             peaks = det.get("peaks") or []
-            n_steps = int(det.get("n_steps") or len(det.get("probs") or []) or 0)
-            if n_steps:
-                Tfeat = max(1, n_steps)
-            else:
-                Tfeat = max(1, (n_frames_15 + w2.STRIDE - 1) // w2.STRIDE)
 
             K = kq_map.get(q.clip_id)
             if K is None:
                 K = max(1, min(25, int(round(n_frames_15 / w2.FPS_FEAT * 2.0))))
             K = max(1, min(K, n_frames_15))
 
-            selected_frame_indices = []
-            for c in hit_centric_indices(Tfeat, w2.FPS_FEAT / w2.STRIDE, peaks, K):
-                fi = min(n_frames_15 - 1, max(0, c * w2.STRIDE))
-                if fi not in selected_frame_indices:
-                    selected_frame_indices.append(fi)
-            for i in range(n_frames_15):
-                if len(selected_frame_indices) >= K:
-                    break
-                if i not in selected_frame_indices:
-                    selected_frame_indices.append(i)
-            selected_frame_indices = selected_frame_indices[:K]
+            selected_frame_indices = allocate(
+                n_frames_15,
+                [min(n_frames_15 - 1, max(0, c * w2.STRIDE)) for c in peaks],
+                K,
+            )
 
             # Decode only the selected frames; the clip is never held in RAM.
             try:

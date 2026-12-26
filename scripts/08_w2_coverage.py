@@ -40,7 +40,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from bavlm.data.splits import load_rallies  # noqa: E402
 from bavlm.models.hit_detector import HitHead  # noqa: E402
 from bavlm.sampling.hit_centric import (  # noqa: E402
-    allocate, hit_centric_indices, pick_peaks, uniform_k_indices,
+    PEAK_THRESHOLD, allocate, pick_peaks, uniform_k_indices,
 )
 
 FPS15 = 15.0
@@ -127,19 +127,10 @@ def rally_key(rally) -> str:
     return f"{rally.video.removesuffix('.mp4')}_{rally.start_frame}_{rally.end_frame}"
 
 
-def arm_selection(peaks: list[int], T: int, K: int, n15: int) -> list[int]:
+def arm_selection(peaks: list[int], K: int, n15: int) -> list[int]:
     """Detector peaks -> 15 fps frames, same rule as scripts/08_w2_arm.py."""
-    sel: list[int] = []
-    for c in hit_centric_indices(T, FPS_STEP, peaks, K):
-        fi = min(n15 - 1, max(0, c * STRIDE))
-        if fi not in sel:
-            sel.append(fi)
-    for i in range(n15):
-        if len(sel) >= K:
-            break
-        if i not in sel:
-            sel.append(i)
-    return sel[:K]
+    anchors = [min(n15 - 1, max(0, c * STRIDE)) for c in peaks]
+    return allocate(n15, anchors, K)
 
 
 def check(features_dir: pathlib.Path, annotations_dir: pathlib.Path,
@@ -165,7 +156,7 @@ def check(features_dir: pathlib.Path, annotations_dir: pathlib.Path,
     for m in val:
         item = torch.load(feature_path(features_dir, m), map_location="cpu", weights_only=False)
         x = item["features"].float()
-        T, n15 = int(x.shape[0]), int(item["n15"])
+        n15 = int(item["n15"])
         with torch.no_grad():
             probs = model(x).numpy().ravel()
 
@@ -182,8 +173,8 @@ def check(features_dir: pathlib.Path, annotations_dir: pathlib.Path,
             mids.append((s15 + e15) // 2)
 
         K = max(1, min(CAP_K, int(round(n15 / FPS15 * 2.0)), n15))
-        peaks = pick_peaks(probs, fps=FPS_STEP, min_distance_s=0.3, threshold=0.5)
-        sel = arm_selection(peaks, T, K, n15)
+        peaks = pick_peaks(probs, fps=FPS_STEP, min_distance_s=0.3, threshold=PEAK_THRESHOLD)
+        sel = arm_selection(peaks, K, n15)
         sel_gold = allocate(n15, sorted(set(mids)), K)
         sel_uni = uniform_k_indices(n15, K)
         rows.append({

@@ -27,7 +27,7 @@ from bavlm.models.hit_detector import (  # noqa: E402
     HitHead,
     count_parameters,
 )
-from bavlm.sampling.hit_centric import pick_peaks  # noqa: E402
+from bavlm.sampling.hit_centric import PEAK_THRESHOLD, pick_peaks  # noqa: E402
 import w2_common as w2  # noqa: E402
 
 _NUM = re.compile(r"-?\d+(?:\.\d+)?")
@@ -104,7 +104,7 @@ def peak_metrics(probs_list, contacts_list, fps: float) -> dict:
     errs: list[float] = []
     tol = 0.4
     for probs, contacts in zip(probs_list, contacts_list):
-        peaks = pick_peaks(probs, fps=fps, min_distance_s=0.3, threshold=0.5)
+        peaks = pick_peaks(probs, fps=fps, min_distance_s=0.3, threshold=PEAK_THRESHOLD)
         n_peaks += len(peaks)
         used = set()
         for c in contacts:
@@ -350,7 +350,7 @@ def main() -> int:
                 with torch.no_grad():
                     probs = det_model(feats.to(device).float()).cpu().numpy().ravel()
                 peaks = pick_peaks(probs, fps=w2.FPS_FEAT / w2.STRIDE,
-                                   min_distance_s=0.3, threshold=0.5)
+                                   min_distance_s=0.3, threshold=PEAK_THRESHOLD)
                 row["n_steps"] = int(len(probs))
                 row["peaks"] = [int(p) for p in peaks]
             except Exception as e:

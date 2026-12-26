@@ -6,13 +6,12 @@ anchors by ``pick_peaks`` and then the same ``allocate`` runs. One allocation
 routine for both modes keeps the comparison fair.
 
 Conventions (stated, per PLAN_REVIEW3 W2):
-- Contact := midpoint of an annotated hit interval.
-- Soft label: 1.0 at the midpoint, linear falloff to 0 at the interval edges,
-  0 outside. Regression target for the hit head.
+- Contact := start of an annotated hit interval (the intervals tile the rally).
+- Soft label: a triangle, 1.0 at the contact frame and 0 at +-0.4 s.
 - Peak-picking: local maxima with min distance 0.3 s and probability >= 0.5.
-- Allocation: M anchors + (K - M) query frames spread over the M - 1
-  inter-anchor segments proportional to length, at least one each, M capped at
-  K // 2. Top up with evenly spaced unused frames if short.
+- Allocation: every anchor (peak), up to K, plus (K - M) query frames spread
+  over the M - 1 inter-anchor segments proportional to length, at least one
+  each. Top up with evenly spaced unused frames if short.
 """
 from __future__ import annotations
 
@@ -23,7 +22,10 @@ import numpy as np
 
 
 MIN_ANCHOR_DISTANCE_S = 0.3
-PEAK_THRESHOLD = 0.5
+# Local maxima above this are anchors. 0.25 (was 0.5): with the anchor cap gone
+# the leftover budget absorbs weaker peaks, which recovers contacts whose peak
+# the head puts just under 0.5 (val contact coverage 0.9648 -> 0.9701).
+PEAK_THRESHOLD = 0.25
 DEFAULT_TOLERANCE_S = 0.25
 POINT_TARGET_RADIUS_S = 0.4
 
@@ -83,17 +85,22 @@ def gold_hit_frames(rally: Any, dense_fps: float | None = None) -> list[int]:
 
 
 def _normalize_interval(start: Any, end: Any, n_frames: int, fps: float) -> tuple[int, int]:
+    """Clamp one interval to frame indices.
+
+    Integer endpoints are frame indices; float endpoints are seconds. The old
+    guess ("seconds if it fits in the rally duration") treated early step-space
+    peaks as seconds and clamped them to the end of the rally.
+    """
     s = float(start)
     e = float(end)
     if e < s:
         s, e = e, s
-    duration_s = n_frames / max(fps, 1e-9)
-    if e <= duration_s + 1.0 and not (e > n_frames):
+    if s.is_integer() and e.is_integer():
+        si = int(s)
+        ei = int(e)
+    else:
         si = int(round(s * fps))
         ei = int(round(e * fps))
-    else:
-        si = int(round(s))
-        ei = int(round(e))
     si = max(0, min(n_frames - 1, si))
     ei = max(0, min(n_frames - 1, ei))
     if ei < si:
@@ -227,8 +234,9 @@ def allocate(n_frames: int, *args) -> list[int]:
         return []
     K = max(1, min(int(K), n_frames))
     anchors = sorted({a for a in anchors if 0 <= a < n_frames})
-    cap = max(1, K // 2)
-    anchors = _cap_anchors(anchors, cap)
+    # Keep every anchor, up to the budget. The old cap at K//2 dropped real
+    # hits (305 of 1615 on 20K val) and lost coverage against uniform.
+    anchors = _cap_anchors(anchors, K)
     M = len(anchors)
 
     selected: set[int] = set(anchors)
@@ -290,7 +298,12 @@ def allocate(n_frames: int, *args) -> list[int]:
 
 
 def hit_centric_indices(n_frames: int, fps: float, hits: Any, K: int) -> list[int]:
-    """Select K frame indices using hit-centric sampling."""
+    """Select K frame indices using hit-centric sampling.
+
+    Integer hits (indices or (start, end) frame pairs) are used as frames
+    directly; float endpoints are seconds. Detector callers should map peaks
+    to target frames and call ``allocate`` themselves (see 08_w2_arm.py).
+    """
     n_frames = max(0, int(n_frames))
     if n_frames == 0:
         return []

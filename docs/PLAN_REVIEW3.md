@@ -234,12 +234,12 @@ encoder's depth. Our choices:
   interval. Soft label: a triangle, 1.0 at the contact step and 0 at ±0.4 s
   (earlier midpoint convention replaced: it put the peak half a shot segment
   away from the contact and gave no usable frame AP).
-- **Peak-picking.** Local maxima with min distance 0.3 s, probability ≥ 0.5.
-- **Allocation.** M anchors + (K − M) query frames distributed across the M−1
-  segments proportional to segment length, at least one each. **Cap M at K//2**
-  so at least half the budget is context — without this, short clips with ~10
-  hits degenerate into anchors only. If the sampler still yields fewer than K,
-  top up evenly from unused frames.
+- **Peak-picking.** Local maxima with min distance 0.3 s, probability ≥ 0.25.
+- **Allocation.** Every anchor (peak), up to K, plus (K − M) query frames
+  distributed across the M−1 segments proportional to segment length, at least
+  one each. If the sampler still yields fewer than K, top up evenly from unused
+  frames. (The earlier cap M ≤ K//2 dropped 305 of 1615 val hits as anchors and
+  lost coverage against uniform; see the gate outcome below.)
 - **Detector.** VideoMAE-B/16 features at 15 fps (stride 2) on the 45 train
   matches, cached once; head trained on the 5 val match only for early stop.
   Features pool the 196 spatial tokens of every 2-frame tubelet group (a
@@ -250,8 +250,8 @@ encoder's depth. Our choices:
   256, kernel 5) replaced the transformer encoder (head version 1). The
   transformer did not fit the 1289 train rallies (train loss stayed near 0.65)
   and gave val frame AP 0.1674. The conv head gives val frame AP **0.5518**
-  (base 0.137), peak recall 0.9901 and precision 0.9688 within 0.4 s, median
-  peak error 0.0 s.
+  (base 0.137), peak recall 0.9901 and precision 0.9688 within 0.4 s (peak
+  threshold 0.5; the sampler now uses 0.25), median peak error 0.0 s.
 
 Tasks:
 
@@ -276,26 +276,37 @@ bottleneck — say so and keep the baseline. If coverage loses, the reproduction
 is wrong: fix it before comparing anything to it. Never quote the paper's
 42.06% as our baseline (rule 7).
 
-**Gate B1 outcome (26 Dec) — not met at either level.**
+**Gate B1 outcome (26 Dec).**
 
-- Selection level (detected peaks, head version 2, 168 val rallies, same K_q
-  per rally, mean K_q 16.8, `scripts/08_w2_coverage.py`,
+- Selection level, first run (detected peaks, head version 2, 168 val rallies,
+  same K_q per rally, mean K_q 16.8, `scripts/08_w2_coverage.py`,
   `results/hit_coverage_detected.json`): hit-centric coverage **0.8227**
   against hit contacts and **0.6475** against hit interval midpoints, against
-  uniform **0.9645** / **0.9526** (±0.25 s). Uniform is higher on 129 rallies,
-  hit-centric on 10. Gold anchors (midpoints) reach 0.9239, also below uniform
-  at this K_q. Cause of the gap: the M ≤ K_q // 2 anchor cap covers at most 8
-  of ~9.6 hits, and 2 FPS uniform frames are 0.5 s apart, so with a ±0.25 s
-  tolerance uniform already covers almost every instant. The earlier gold
-  check (hit 0.9633 vs uniform 0.9384) used K = min(25, n) and native frames,
-  so it is a different setting.
-- Accuracy level (500 FBBench questions, `results/hit_centric_arm.jsonl` vs
-  e06 on the same 500 qids): overall 0.3260 vs 0.3440, Action 0.2460 vs
-  0.2778, paired McNemar exact p = 0.388. No domain is better.
-- Consequence: the reproduction is wrong, so it must not be used as the
-  baseline yet. Next step is a sampler/detector fix (anchor cap, peak
-  placement, tolerance-matched coverage), then re-run this check before any
-  VLM comparison. This is not a VLM bottleneck case.
+  uniform **0.9645** / **0.9526** (±0.25 s). Uniform higher on 129 rallies.
+- Cause, found by tracing the selection: (1) `_normalize_interval` guessed that
+  any interval that fits in the rally duration was in seconds; integer step
+  peaks in the first half of a rally were multiplied by fps and clamped to the
+  end of the clip, so anchors landed far from the hits; (2) the M ≤ K // 2
+  anchor cap dropped 305 of 1615 val hits as anchors. The detector itself was
+  not the limit (peak recall 0.9901 within 0.4 s, 54 hits have no peak within
+  ±0.25 s).
+- Fix: integer intervals are frame indices (never seconds); anchors are kept up
+  to K (no cap); peak threshold 0.25 instead of 0.5 so weaker peaks use the
+  leftover budget before context frames; the arm and the coverage check now map
+  peaks to target frames and call `allocate` directly.
+- Selection level, after the fix: hit-centric **0.9701** against contacts vs
+  uniform **0.9645** (midpoint convention 0.6749 vs 0.9526; gold anchors at
+  midpoints 0.9959). Hit-centric is higher on 20 rallies, lower on 25, equal on
+  123; paired mean difference +0.57 pt (95% CI ±1.65 pt). The selection level
+  passes on the point estimate, but the margin is small because uniform at 2 FPS
+  is already near the ceiling at ±0.25 s and the head localises about 3.3 % of
+  hits 0.3–0.4 s off. The earlier gold check (hit 0.9633 vs uniform 0.9384)
+  used K = min(25, n) and native frames, so it is a different setting.
+- Accuracy level (stale: the arm ran before this fix): 500 FBBench questions,
+  `results/hit_centric_arm.jsonl` vs e06 on the same 500 qids: overall 0.3260
+  vs 0.3440, Action 0.2460 vs 0.2778, paired McNemar exact p = 0.388. Re-run
+  the detector and arm stages with the fixed sampler before reading this as
+  the hit-centric baseline. Do not use the stale arm as the baseline.
 
 Estimated cost, to be validated in the first hour: feature pass 1–2 h T4,
 head training minutes, 500-question inference ≈1.5 h.
