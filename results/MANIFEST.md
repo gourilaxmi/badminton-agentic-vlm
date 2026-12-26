@@ -18,6 +18,7 @@ One row per reported run. A number without a row here does not go in the report.
 | 2026-12-16 | w2_gold_coverage (selection-level, gate B1) | n/a (gold hits) | hit-centric (gold anchors) | min(25,n) | 20K val (5 matches, 168 rallies) | 1dcb02c | hit_coverage.json |
 | 2026-12-26 | w2_hit_centric_arm (kernel v18; detector head v2, val frame AP 0.5518) | Qwen/Qwen3-VL-8B-Instruct | hit-centric (detected peaks, 0.3 s min distance) | K_q = min(25,n) | FBBench n=500 | 7edaf42 | hit_centric_arm.jsonl, hit_centric_arm_scores.json, hit_centric_detector_manifest.json (overall 0.3260; action 0.2460, cognition 0.4839, count 0.4113, position 0.1667) |
 | 2026-12-26 | w2_gate_b1_uniform_ref (e06_full rows for the 500 w2_hit_centric_arm qids, equal K_q per question) | Qwen/Qwen3-VL-8B-Instruct | uniform 2 FPS, short side 448, cap 25 | 14.8 avg (same as arm) | FBBench n=500 | 3c641a3 | e06_full_Qwen3-VL-8B-Instruct.jsonl subset (overall 0.3440; action 0.2778, cognition 0.5000, count 0.4113, position 0.1905) |
+| 2026-12-26 | w2_detected_coverage (selection-level, gate B1) | n/a (detected peaks, head v2) | hit-centric (detected peaks) vs uniform | K_q = min(25, round(duration_s*2)) per rally, mean 16.8 | 20K val (5 matches, 168 rallies) | f29336a | hit_coverage_detected.json (contact-start coverage 0.8227 vs uniform 0.9645; midpoint coverage 0.6475 vs 0.9526; gold-anchor midpoint 0.9239) |
 
 **2026-12-26 W2 gate B1 accuracy note (500 FBBench questions, paired by qid):**
 hit-centric arm vs uniform e06 on the same questions and same K_q per question
@@ -28,6 +29,16 @@ Action: b=4 (arm wins), c=8 (uniform wins), exact two-sided p=0.388. Gate B1
 accuracy level is not met; hit-centric is not better than uniform. Source rows:
 `hit_centric_arm.jsonl` and the matching `e06_full_Qwen3-VL-8B-Instruct.jsonl`
 rows.
+
+**2026-12-26 W2 gate B1 selection note (20K val, 168 rallies, same K_q per rally, mean K_q 16.8):**
+hit coverage = fraction of gold hits with a selected frame within 0.25 s.
+Detected-peak hit-centric vs uniform: 0.8227 vs 0.9645 against hit contacts
+(interval start), and 0.6475 vs 0.9526 against hit interval midpoints.
+Gold anchors (midpoints) reach 0.9239, also below uniform at this K_q. Uniform
+is higher on 129 rallies, hit-centric on 10. Gate B1 selection level is not
+met for detected peaks. The earlier gold check (hit 0.9633 vs uniform 0.9384)
+used K = min(25, n) and native-frame dense indices, so it is not the same
+setting.
 
 ## Dataset revisions
 
