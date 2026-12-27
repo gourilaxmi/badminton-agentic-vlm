@@ -10,6 +10,12 @@ scattered across backends cannot be audited.
 Evidence is structured, never free prose -- `schema.Evidence` is what makes
 each observation individually ablatable in the faithfulness study. That
 constraint is a design decision (see schema.py), not a convenience.
+
+W3 additions: the plan's `resolution` and `crop` are applied to the frames the
+model sees (low = 448 px, high = 720 px; crop boxes are fixed fractions, see
+`models.backend.CROP_BOXES`), the true timestamp of every shown frame is passed
+explicitly to the backend, and an evidence span the model reports outside the
+shown time range is clamped to it and flagged on the Evidence.
 """
 from __future__ import annotations
 
@@ -19,6 +25,9 @@ import pathlib
 from bavlm.data.schema import Evidence, Plan, Span
 
 _PROMPT = (pathlib.Path(__file__).parent / "prompts" / "observer.txt").read_text()
+
+# Short side sent to the model for each planner resolution choice.
+RESOLUTION_SHORT_SIDE = {"low": 448, "high": 720}
 
 
 def _frame_time(path: str, pos: int, cache_fps: float) -> float:
@@ -35,6 +44,11 @@ def _frame_time(path: str, pos: int, cache_fps: float) -> float:
     except ValueError:
         pass
     return pos / cache_fps
+
+
+def build_prompt(what: str) -> str:
+    """The observer prompt for one round."""
+    return _PROMPT.format(what=what)
 
 
 def select_frames(frames: list[str], plan: Plan, cache_fps: float = 2.0) -> list[str]:
@@ -72,21 +86,104 @@ def select_frames(frames: list[str], plan: Plan, cache_fps: float = 2.0) -> list
     return picked
 
 
-def _parse_observations(raw: str) -> list[dict]:
-    """The observer's JSON list. Unparseable output yields no evidence -- an
-    observation that cannot be structured cannot be cited or ablated, and the
-    reflector will see the round as empty and ask again."""
+def parse_observations(raw: str) -> list[dict] | None:
+    """The observer's JSON list, or None when the reply is not valid JSON.
+
+    None means "parse failure" (the loop may repair-retry); an empty list is a
+    valid answer that says the observer found nothing to report.
+    """
+    if not raw:
+        return None
     i, j = raw.find("["), raw.rfind("]")
     if i == -1 or j <= i:
-        return []
+        return None
     try:
         obj = json.loads(raw[i: j + 1])
     except json.JSONDecodeError:
-        return []
-    return obj if isinstance(obj, list) else []
+        return None
+    return obj if isinstance(obj, list) else None
 
 
-def execute(plan: Plan, frames: list[str], backend, cache_fps: float = 2.0) -> tuple[list[str], list[Evidence]]:
+def _parse_observations(raw: str) -> list[dict]:
+    """Compatibility wrapper: unparseable output yields no evidence."""
+    return parse_observations(raw) or []
+
+
+def _span_bounds(times: list[float], duration: float | None = None) -> tuple[float | None, float | None]:
+    """The time interval covered by the frames shown in one round."""
+    if not times:
+        return None, None
+    lo = min(times)
+    diffs = [b - a for a, b in zip(times, times[1:]) if b > a]
+    step = (sum(diffs) / len(diffs)) if diffs else 0.5
+    hi = max(times) + step
+    if duration:
+        hi = min(hi, float(duration))
+    if hi <= lo:
+        hi = lo + 0.5
+    return lo, hi
+
+
+def evidence_from_items(items: list[dict], times: list[float],
+                        duration: float | None = None) -> list[Evidence]:
+    """Turn parsed observer rows into Evidence, clamping spans to shown frames.
+
+    A model can report a span outside the times of the frames it was shown
+    (W3 task 2). The span is clamped to [first shown frame, last shown frame +
+    one step] (and to the clip duration) and the Evidence records both the
+    reported span and why it was flagged, so the trace makes the fix visible.
+    """
+    lo, hi = _span_bounds(times, duration)
+    out: list[Evidence] = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        try:
+            start, end = float(it["start"]), float(it["end"])
+        except (KeyError, TypeError, ValueError):
+            continue  # one malformed row must not kill the round
+        desc = str(it.get("description", "")).strip()
+        if not desc:
+            continue
+        reported = Span(start, end) if end > start else None
+        flags: list[str] = []
+        if lo is None:
+            s, e = start, max(end, start + 1e-3)
+            flags.append("no_shown_frames")
+        else:
+            s = min(max(start, lo), hi)
+            e = min(max(end, lo), hi)
+            if e <= s:
+                step = min(0.5, max(1e-3, hi - lo))
+                e = min(hi, s + step)
+                if e <= s:
+                    s = max(lo, e - step)
+            if s != start or e != end:
+                flags.append("span_clamped_to_shown_range")
+            if not any(s <= t < e for t in times):
+                flags.append("span_has_no_shown_frame")
+        clamped = bool(s != start or e != end)
+        conf = it.get("confidence")
+        try:
+            conf = None if conf is None else min(1.0, max(0.0, float(conf)))
+        except (TypeError, ValueError):
+            conf = None
+        out.append(Evidence(
+            span=Span(s, e),
+            description=desc,
+            court_region=it.get("court_region") or None,
+            hit_type=it.get("hit_type") or None,
+            confidence=conf,
+            source="vlm",
+            reported_span=reported,
+            clamped=clamped,
+            flags=flags,
+        ))
+    return out
+
+
+def execute(plan: Plan, frames: list[str], backend, cache_fps: float = 2.0,
+            duration: float | None = None) -> tuple[list[str], list[Evidence]]:
     """Run one observation round: select frames, ask the VLM, parse.
 
     Returns (frames actually shown, evidence found). Evidence comes back
@@ -94,29 +191,9 @@ def execute(plan: Plan, frames: list[str], backend, cache_fps: float = 2.0) -> t
     citations can point at any round's observations.
     """
     selected = select_frames(frames, plan, cache_fps=cache_fps)
-    raw = backend.generate(selected, _PROMPT.format(what=plan.what))
-    out: list[Evidence] = []
-    for it in _parse_observations(raw):
-        try:
-            start, end = float(it["start"]), float(it["end"])
-        except (KeyError, TypeError, ValueError):
-            continue  # one malformed row must not kill the round
-        if end <= start:
-            end = start + 1e-3
-        desc = str(it.get("description", "")).strip()
-        if not desc:
-            continue
-        conf = it.get("confidence")
-        try:
-            conf = None if conf is None else min(1.0, max(0.0, float(conf)))
-        except (TypeError, ValueError):
-            conf = None
-        out.append(Evidence(
-            span=Span(start, end),
-            description=desc,
-            court_region=it.get("court_region") or None,
-            hit_type=it.get("hit_type") or None,
-            confidence=conf,
-            source="vlm",
-        ))
-    return selected, out
+    times = [_frame_time(p, i, cache_fps) for i, p in enumerate(selected)]
+    side = RESOLUTION_SHORT_SIDE.get(plan.resolution, 448)
+    raw = backend.generate(selected, build_prompt(plan.what),
+                           short_side=side, crop=plan.crop, timestamps=times)
+    items = parse_observations(raw) or []
+    return selected, evidence_from_items(items, times, duration)

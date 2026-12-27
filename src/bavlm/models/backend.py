@@ -141,24 +141,50 @@ def avoid_gqa_math_fallback(capability: tuple[int, int] | None) -> bool:
     return True
 
 
-def load_frames(frames: Sequence, max_frames: int, short_side: int | None) -> tuple[list, list]:
+# Fixed crop boxes (x0, y0, x1, y1 as fractions of the frame). The FBBench clips
+# use a fixed overhead-behind camera; without a player tracker these boxes are
+# the W3 approximation of the planner's `crop` choice and are recorded in the
+# plan and the trace. They are observation choices of the agent, not a claim.
+CROP_BOXES = {
+    "full": (0.0, 0.0, 1.0, 1.0),
+    "player": (0.15, 0.30, 0.85, 1.0),
+    "net": (0.0, 0.25, 1.0, 0.75),
+    "rear": (0.0, 0.0, 1.0, 0.55),
+}
+
+
+def load_frames(frames: Sequence, max_frames: int, short_side: int | None,
+                crop: str | None = None) -> tuple[list, list]:
     """Load paths to RGB images; cap the count uniformly, never silently.
 
     Shared by every real backend, so an API model sees exactly the frames and
-    resolution a local model does (rule 4)."""
+    resolution a local model does (rule 4).
+
+    `crop` (W3): "full" keeps the frame and only downscales, as before. The
+    other boxes crop the region first and then fit it to `short_side` (up or
+    down), so the planned resolution is the token budget of the cropped view.
+    """
     from PIL import Image
 
     if len(frames) > max_frames:
         step = len(frames) / max_frames
         frames = [frames[int(i * step)] for i in range(max_frames)]
+    box = CROP_BOXES.get(crop or "full", (0.0, 0.0, 1.0, 1.0))
+    cropped = box != (0.0, 0.0, 1.0, 1.0)
     imgs = []
     for f in frames:
         im = Image.open(f).convert("RGB") if isinstance(f, (str, bytes)) or hasattr(f, "__fspath__") else f
-        if short_side and min(im.size) > short_side:
+        if cropped:
+            w, h = im.size
+            im = im.crop((round(box[0] * w), round(box[1] * h),
+                          round(box[2] * w), round(box[3] * h)))
+        if short_side and (cropped or min(im.size) > short_side):
             s = short_side / min(im.size)
-            im = im.resize((round(im.size[0] * s), round(im.size[1] * s)), Image.BICUBIC)
+            im = im.resize((max(1, round(im.size[0] * s)), max(1, round(im.size[1] * s))),
+                           Image.BICUBIC)
         imgs.append(im)
     return list(frames), imgs
+
 
 
 class HFBackend:
@@ -222,20 +248,33 @@ class HFBackend:
             ids.append(enc[0])
         return ids
 
-    def _frames(self, frames: Sequence) -> tuple[list, list]:
-        return load_frames(frames, self.max_frames, self.short_side)
+    def _frames(self, frames: Sequence, short_side: int | None = None,
+                crop: str | None = None) -> tuple[list, list]:
+        side = self.short_side if short_side is None else short_side
+        return load_frames(frames, self.max_frames, side, crop=crop)
 
-    def _inputs(self, frames: Sequence, prompt: str):
-        used, imgs = self._frames(frames)
+    def _inputs(self, frames: Sequence, prompt: str, short_side: int | None = None,
+                crop: str | None = None, timestamps: Sequence[float] | None = None):
+        used, imgs = self._frames(frames, short_side=short_side, crop=crop)
         content = ([{"type": "video"}] if imgs else []) + [{"type": "text", "text": prompt}]
         text = self._proc.apply_chat_template([{"role": "user", "content": content}],
                                               tokenize=False, add_generation_prompt=True)
         kw: dict = {}
         if imgs:
             fps = frames_fps(used, self.fps)
+            if timestamps is not None and len(timestamps) == len(used):
+                # Qwen3-VL's prompt markers are computed as frame_index / fps.
+                # Passing the true times as millisecond indices at 1000 fps
+                # makes every <t seconds> marker carry the real frame time,
+                # even when the agent chose irregular (non-uniform) frames.
+                indices = [int(round(float(t) * 1000.0)) for t in timestamps]
+                meta_fps = 1000.0
+            else:
+                indices = list(range(len(imgs)))
+                meta_fps = fps
             kw = {"videos": [imgs], "do_sample_frames": False, "cap_pixels_per_frame": True,
-                  "video_metadata": [{"total_num_frames": len(imgs), "fps": fps,
-                                      "frames_indices": list(range(len(imgs)))}]}
+                  "video_metadata": [{"total_num_frames": len(imgs), "fps": meta_fps,
+                                      "frames_indices": indices}]}
         inputs = self._proc(text=[text], return_tensors="pt", **kw).to(self._model.device)
         ids = inputs["input_ids"]
         self.last_stats = {
@@ -244,20 +283,32 @@ class HFBackend:
             "input_tokens": int(ids.shape[1]),
             "visual_tokens": int((ids == self._video_pad).sum()),
             "frame_wh": list(imgs[0].size) if imgs else None,
+            "short_side": short_side,
+            "crop": crop or "full",
+            "explicit_timestamps": timestamps is not None,
         }
         if imgs:
-            self.last_stats["fps"] = round(kw["video_metadata"][0]["fps"], 3)
+            # report the cache's sampling rate, not the internal marker rate
+            self.last_stats["fps"] = round(fps, 3)
         return inputs
 
     def generate(self, frames: Sequence, prompt: str, choices: Sequence[str] | None = None,
-                 max_new_tokens: int = 64, **kw) -> str:
+                 max_new_tokens: int = 64, short_side: int | None = None,
+                 crop: str | None = None, timestamps: Sequence[float] | None = None,
+                 **kw) -> str:
         """With `choices` (e.g. "ABCD"), return the best-scoring letter.
-        Without, greedy free-form generation."""
+        Without, greedy free-form generation.
+
+        `short_side`, `crop` and `timestamps` are per-call overrides used by the
+        agent observer and answer step; without them the behaviour is the
+        uniform baseline's (fixed short side, full frame, fps from cache names).
+        """
         import torch
 
         if self._model is None:
             self._load()
-        inputs = self._inputs(frames, prompt)
+        inputs = self._inputs(frames, prompt, short_side=short_side, crop=crop,
+                              timestamps=timestamps)
 
         with torch.inference_mode():
             if choices:
