@@ -132,6 +132,20 @@ def test_observer_flags_span_between_shown_frames():
     assert not ev[0].clamped
 
 
+def test_observer_parser_accepts_prose_fence_and_object_shapes():
+    from bavlm.agent.observer import parse_observations
+    row = [{"start": 0.0, "end": 1.0, "description": "x"}]
+    assert parse_observations(json.dumps(row)) == row
+    assert parse_observations("Here is what I saw:\n```json\n" + json.dumps(row)
+                              + "\n```\nDone.") == row
+    assert parse_observations(json.dumps({"observations": row})) == row
+    assert parse_observations(json.dumps(row[0])) == row
+    assert parse_observations(json.dumps(row) + "\nnote [0.0-1.0s]") == row
+    assert parse_observations('[{"start": 0.0, "end": 1.0, "description": "x"},]') == row
+    assert parse_observations("no json here") is None
+    assert parse_observations("[]") == []
+
+
 def test_loop_never_exceeds_budget_total_with_scored_answer():
     backend = ScriptedBackend(refl=[dict(REFL_OK, sufficient=False, cites=[])] * 3)
     loop = AgentLoop(backend, budget=8, max_rounds=3, budget_total=4,

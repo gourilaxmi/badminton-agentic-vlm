@@ -256,6 +256,16 @@ class HFBackend:
     def _inputs(self, frames: Sequence, prompt: str, short_side: int | None = None,
                 crop: str | None = None, timestamps: Sequence[float] | None = None):
         used, imgs = self._frames(frames, short_side=short_side, crop=crop)
+        n_shown = len(imgs)
+        if len(imgs) == 1:
+            # the Qwen3-VL video path needs t > temporal_factor (2); a single
+            # selected frame is sent twice with the same timestamp
+            imgs = [imgs[0], imgs[0]]
+            used = list(used) * 2
+            if timestamps is not None and len(timestamps) == 1:
+                timestamps = [timestamps[0], timestamps[0]]
+            elif timestamps is None:
+                timestamps = [0.0, 0.0]
         content = ([{"type": "video"}] if imgs else []) + [{"type": "text", "text": prompt}]
         text = self._proc.apply_chat_template([{"role": "user", "content": content}],
                                               tokenize=False, add_generation_prompt=True)
@@ -279,13 +289,14 @@ class HFBackend:
         ids = inputs["input_ids"]
         self.last_stats = {
             "n_frames_in": len(frames),
-            "n_frames": len(imgs),
+            "n_frames": n_shown,
             "input_tokens": int(ids.shape[1]),
             "visual_tokens": int((ids == self._video_pad).sum()),
             "frame_wh": list(imgs[0].size) if imgs else None,
             "short_side": short_side,
             "crop": crop or "full",
             "explicit_timestamps": timestamps is not None,
+            "padded_single_frame": n_shown == 1,
         }
         if imgs:
             # report the cache's sampling rate, not the internal marker rate

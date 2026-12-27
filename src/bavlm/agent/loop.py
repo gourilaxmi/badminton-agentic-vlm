@@ -139,6 +139,7 @@ class AgentLoop:
             trace.parse_failures += 1
             trace.calls[-1]["parse_ok"] = False
             trace.calls[-1]["parse_error"] = str(e)[:160]
+            trace.calls[-1]["parse_raw"] = (raw or "")[:300]
         raw2 = self._gen(frames, prompt + REPAIR_SUFFIX, qid, role + "_repair",
                          trace, round_num, **kw)
         try:
@@ -151,6 +152,7 @@ class AgentLoop:
         except Exception as e:  # noqa: BLE001
             trace.calls[-1]["parse_ok"] = False
             trace.calls[-1]["parse_error"] = str(e)[:160]
+            trace.calls[-1]["parse_raw"] = (raw2 or "")[:300]
             return None, False
 
     # ------------------------------------------------------------------- run

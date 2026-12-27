@@ -86,22 +86,54 @@ def select_frames(frames: list[str], plan: Plan, cache_fps: float = 2.0) -> list
     return picked
 
 
+def _as_observation_list(obj) -> list[dict] | None:
+    """Accept a list, a wrapper object around a list, or one observation."""
+    if isinstance(obj, list):
+        return obj
+    if isinstance(obj, dict):
+        for key in ("observations", "evidence", "items", "results", "frames"):
+            if isinstance(obj.get(key), list):
+                return obj[key]
+        if any(k in obj for k in ("start", "end", "description")):
+            return [obj]
+    return None
+
+
 def parse_observations(raw: str) -> list[dict] | None:
-    """The observer's JSON list, or None when the reply is not valid JSON.
+    """The observer's JSON list, or None when the reply carries no JSON.
 
     None means "parse failure" (the loop may repair-retry); an empty list is a
     valid answer that says the observer found nothing to report.
+
+    The 20-question W3 smoke showed Qwen3-VL often wraps the list in prose or
+    a markdown fence, or returns one observation object instead of a list.
+    This parser scans for the first decodable JSON value and accepts all those
+    shapes instead of failing on the first bracket pair.
     """
+    import re
+
     if not raw:
         return None
-    i, j = raw.find("["), raw.rfind("]")
-    if i == -1 or j <= i:
-        return None
-    try:
-        obj = json.loads(raw[i: j + 1])
-    except json.JSONDecodeError:
-        return None
-    return obj if isinstance(obj, list) else None
+    text = raw.strip()
+    fence = re.search(r"```(?:json)?\s*(.*?)```", text, flags=re.S | re.I)
+    candidates = ([fence.group(1).strip()] if fence else []) + [text]
+    decoder = json.JSONDecoder()
+    for cand in candidates:
+        for i, ch in enumerate(cand):
+            if ch not in "[{":
+                continue
+            try:
+                obj, _ = decoder.raw_decode(cand[i:])
+            except json.JSONDecodeError:
+                continue
+            rows = _as_observation_list(obj)
+            if rows is not None:
+                return rows
+    # last chance: trailing commas, a common small-model JSON slip
+    fixed = re.sub(r",\s*([\]}])", r"\1", text)
+    if fixed != text:
+        return parse_observations(fixed)
+    return None
 
 
 def _parse_observations(raw: str) -> list[dict]:
