@@ -348,6 +348,31 @@ and evidence spans feed both the re-plan and the citations. A citation that
 points at 1.26–1.66 s must be checkable. Pass the true timestamps; do not let
 the processor fall back to its default fps.
 
+**W3 status (28 Dec 2026, commit 49116b1, kernel v2, 20-question smoke):**
+- Task 1: parse-failure rate 1/162 = 0.62% (< 10%); one repair fixed it, 0
+  unrepaired failures. The first smoke (kernel v1, 5f61594) was 21/159 =
+  13.2%: Qwen3-VL often wrapped the observer list in prose or a fence. Fixed
+  in 49116b1 (robust `parse_observations`, raw reply logged on failure); a
+  single-frame video call (processor needs t > 2) is padded to two frames.
+- Task 2: the observer honours `resolution` (low 448 / high 720) and `crop`
+  (fixed boxes: full, player, net, rear); true frame times go to Qwen3-VL as
+  explicit millisecond indices at 1000 fps. Local tiny-model check: markers
+  `0.2, 2.0` s for irregular 0.0/0.5/1.5/2.5 s frames vs `0.4, 2.1` s default.
+  In the smoke, 49 of 67 evidence spans (73%) were clamped to the shown-frame
+  range and flagged `span_clamped_to_shown_range`, with `reported_span` kept.
+- Task 3: 0 uncaught errors, 0 budget violations, 0 frame mismatches against
+  e06 K_q, 0 unparsed, 20/20 traces; tokens and frames are logged per call.
+- Cost: mean 84.8 s/question (median 79.4), 17/20 questions use all 3 rounds;
+  8,550 input tokens/question vs e06 2,529; 7.85 unique frames vs 12.85 K_q.
+  A 500-question arm would take about 11 h, so the first comparison is run as
+  a 100-question pilot on the same deterministic subset. The smoke accuracy
+  (0.4500 vs e06 0.5000 on n=20) is plumbing only and not a result.
+- Protocol note (same date): candidate pool decoded at native fps, capped at
+  300 frames per clip (short side 720), deleted after each question; per-round
+  budget ceil(K_q/2), round 2+ gets the rest, hard cap K_q unique frames;
+  `frame_touches` counts observation rounds only, `answer_frames` the answer
+  re-show. Recorded in `results/MANIFEST.md`.
+
 ### W4 · 29 Dec – 4 Jan — first real comparison, screening scale
 
 | # | Task | Owner | Acceptance |

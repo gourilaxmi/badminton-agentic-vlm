@@ -20,6 +20,7 @@ One row per reported run. A number without a row here does not go in the report.
 | 2026-12-26 | w2_gate_b1_uniform_ref (e06_full rows for the 500 w2_hit_centric_arm qids, equal K_q per question) | Qwen/Qwen3-VL-8B-Instruct | uniform 2 FPS, short side 448, cap 25 | 14.8 avg (same as arm) | FBBench n=500 | 3c641a3 | e06_full_Qwen3-VL-8B-Instruct.jsonl subset (overall 0.3440; action 0.2778, cognition 0.5000, count 0.4113, position 0.1905) |
 | 2026-12-26 | w2_detected_coverage (selection-level, gate B1) | n/a (detected peaks, head v2) | hit-centric (detected peaks) vs uniform | K_q = min(25, round(duration_s*2)) per rally, mean 16.8 | 20K val (5 matches, 168 rallies) | e61310a + bb2d14c | hit_coverage_detected.json (re-derived by scripts/08_w2_coverage.py; baseline 0.8227 vs uniform 0.9645; after sampler fix contact-start coverage 0.9701 vs uniform 0.9645, midpoint 0.6749 vs 0.9526, gold-anchor midpoint 0.9959) |
 | 2026-12-26 | w2_gold_upper_bound (selection-level, descope ladder; 20K-only, cannot run on FBBench) | n/a (gold hits) | hit-centric (gold anchors, same allocate rule) vs uniform | K_q = min(25, round(duration_s*2), n15) per rally, mean 16.8 | 20K val (5 matches, 168 rallies) | 1948967 | hit_coverage_gold.json (scripts/08_w2_gold.py; gold anchors 0.9959 vs uniform 0.9645 against contact starts, 0.9959 vs 0.9526 against midpoints; paired +3.15 pt, 95% CI +1.71 to +4.65; higher on 23 rallies, lower on 0, equal on 145) |
+| 2026-12-28 07:54 UTC | w3_agent_smoke (W3 acceptance check, plumbing only, n=20, not a comparison result) | Qwen/Qwen3-VL-8B-Instruct | agent loop: planner/observer/reflector, one JSON repair retry, K_q unique frame cap (= e06 n_frames), scored answer | 7.85 avg unique of 12.85 avg K_q | FBBench n=20 (first 20 of the 500 subset) | 49116b1 | w3_smoke_agent_arm.jsonl, w3_smoke_agent_traces.jsonl, w3_smoke_agent_arm_scores.json, w3_smoke_run.log, w3_smoke_compare.json |
 
 **2026-12-26 W2 gate B1 accuracy note (500 FBBench questions, paired by qid, fixed sampler, kernel v19):**
 hit-centric arm vs uniform e06 on the same questions and same K_q per question
@@ -53,6 +54,37 @@ estimate, with a small margin. The accuracy-level arm was then re-run with the
 fixed sampler (kernel v19, commit a650d2c); see the accuracy note above. The earlier gold check
 (hit 0.9633 vs uniform 0.9384) used K = min(25, n) and native-frame dense
 indices, so it is not the same setting.
+
+**2026-12-28 W3 agent smoke note (20 FBBench questions, kernel v2, commit 49116b1, plumbing only, not a comparison result):**
+The real Qwen3-VL-8B planner/observer/reflector loop ran end to end on the
+first 20 questions of the 500-question subset. 20/20 traces, 0 uncaught
+errors, 0 budget violations, 0 frame mismatches between K_q and e06 n_frames,
+0 unparsed answers. JSON parse failures: 1 of 162 primary JSON calls (0.62%),
+fixed by the one repair retry (0 unrepaired); the first smoke (kernel v1,
+5f61594) failed this check at 21/159 (13.2%), mainly observer replies wrapped
+in prose, fixed in 49116b1. Observations: mean 2.7 rounds (3 rounds: 17, 1
+round: 3); planner chose high resolution 37/54 rounds, crop player 39, full 13,
+rear 2; 49 of 67 evidence spans (73%) were clamped to the shown-frame range and
+flagged (`span_clamped_to_shown_range`), with `reported_span` stored. Frames:
+7.85 unique shown vs 12.85 K_q; frame touches 13.7; answer re-show 7.85
+frames. Tokens per question: 8,550 input (5,798 visual) vs e06 2,529 input
+(2,328 visual) on the same 20. Wall-clock mean 84.8 s/question (median 79.4,
+first question includes model load). Accuracy on the 20: agent 0.4500 vs e06
+0.5000 (b=4, c=3, exact McNemar p=1.0; CI too wide to use as a result).
+Per domain: action 0.1667 vs 0.5000, cognition 0.7500 vs 0.7500, count
+0.7500 vs 0.7500, position 0.3333 vs 0.1667. Source rows:
+`w3_smoke_agent_arm.jsonl`, `w3_smoke_agent_traces.jsonl`,
+`w3_smoke_compare.json`.
+
+**2026-12-28 W3 protocol note (dated change, recorded before the comparison arm):**
+The agent's candidate pool is decoded from the clip at native fps, capped at
+POOL_MAX = 300 frames per clip and short side 720, outside kernel output, and
+deleted after each question (K_q <= 25, so the cap is >= 12x K_q). Per-round
+frame budget is ceil(K_q / 2); round 2+ gets the remaining unique budget; the
+hard cap is K_q unique frames across all rounds. `frame_touches` counts
+observation-round frames only; the answer re-show is counted in
+`answer_frames`. The planner prompt states that the budget is shared across
+rounds. No change to the twelve rules.
 
 ## Dataset revisions
 
