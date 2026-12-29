@@ -373,6 +373,39 @@ the processor fall back to its default fps.
   `frame_touches` counts observation rounds only, `answer_frames` the answer
   re-show. Recorded in `results/MANIFEST.md`.
 
+**W3 pilot result (28 Dec 2026, 17:34–19:44 UTC, kernel v3, commits 49116b1 + 41acdb0, screening pilot n=100):**
+The comparison arm ran on the first 100 questions of the deterministic
+500-question subset (action 27, count 25, cognition 24, position 24). Each
+question was capped at its own K_q = e06 n_frames (mean 15.23; 0 frame
+mismatches, 0 budget violations, 0 errors, 0 unparsed, 100/100 traces). JSON
+parse failures: 2/777 = 0.26%, both repaired, 0 unrepaired.
+
+Paired result vs uniform e06 on the same 100 questions:
+
+| Domain | n | Agent | e06 | Delta (pt) | 95% CI (pt) | b / c | McNemar p |
+|---|---|---|---|---|---|---|---|
+| Action | 27 | 0.2593 | 0.2593 | 0.0 | -18.5 to +22.2 | 4 / 4 | 1.0 |
+| Cognition | 24 | 0.3750 | 0.5000 | -12.5 | -29.2 to +4.2 | 4 / 1 | 0.3750 |
+| Count | 25 | 0.4400 | 0.2800 | +16.0 | -12.0 to +40.0 | 4 / 8 | 0.3877 |
+| Position | 24 | 0.4167 | 0.2083 | +20.8 | 0.0 to +45.8 | 2 / 7 | 0.1797 |
+| **Overall** | **100** | **0.3700** | **0.3100** | **+6.0** | **-5.0 to +17.0** | **14 / 20** | **0.3915** |
+
+b = uniform right, agent wrong; c = agent right, uniform wrong.
+
+Cost: mean 8,323 input tokens (5,686 visual) vs e06 3,003 input (2,779
+visual) on the same 100; 8.68 unique frames shown of 15.23 K_q, 14.04 frame
+touches, 8.68 answer re-show frames; rounds mean 2.59 (1: 15, 2: 11, 3: 74);
+planner chose high resolution 146/259 rounds. Wall-clock 77.1 s/question
+(median 75.7; kernel run 17:34:55 to 19:43:50 UTC, about 2 h 9 min).
+
+Read: the agent is not worse than uniform, and the point estimate is above it
+on count and position, but the intervals include zero in every row except the
+position point estimate, and cognition is lower. This is a screening pilot,
+not a gate result. The full 500-question arm (about 11 h planned) stays in
+W4. Source rows: `w3_pilot_agent_arm.jsonl`, `w3_pilot_agent_traces.jsonl`,
+`w3_pilot_compare.json`, `w3_pilot_run.log`; MANIFEST row
+`w3_agent_arm_pilot`.
+
 ### W4 · 29 Dec – 4 Jan — first real comparison, screening scale
 
 | # | Task | Owner | Acceptance |
