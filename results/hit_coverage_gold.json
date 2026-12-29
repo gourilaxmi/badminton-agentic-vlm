@@ -1,0 +1,31 @@
+{
+  "n_rallies": 168,
+  "mean_K_q": 16.76,
+  "mean_gold_hits": 9.61,
+  "tolerance_s": 0.25,
+  "space": "15 fps frame indices; hit coverage = gold hit point within 0.25 s of a selected frame",
+  "gold_anchors_vs_contact_start": {
+    "hit_centric": 0.9959,
+    "uniform": 0.9645
+  },
+  "gold_anchors_vs_interval_midpoint": {
+    "hit_centric": 0.9959,
+    "uniform": 0.9526
+  },
+  "paired_vs_contact_start": {
+    "diff_pt": 3.15,
+    "ci95_low_pt": 1.71,
+    "ci95_high_pt": 4.65,
+    "rallies_gt": 23,
+    "rallies_lt": 0,
+    "rallies_eq": 145
+  },
+  "paired_vs_interval_midpoint": {
+    "diff_pt": 4.33,
+    "ci95_low_pt": 2.64,
+    "ci95_high_pt": 6.13,
+    "rallies_gt": 26,
+    "rallies_lt": 0,
+    "rallies_eq": 142
+  }
+}

@@ -4,9 +4,12 @@ Where the project stands and how to pick it up. Read this after
 `START_HERE.md`. Who did what is in `docs/WORKLOG.md`; what the data actually
 contains is in `results/dataset_report.md`.
 
-**Last updated:** Mon 12 Oct 2026 · **Review 2:** Wed 21 Oct · **Freeze:** Sun 18 Oct
+**Last updated:** Tue 8 Dec 2026 · **Review 2:** done (Wed 21 Oct) · **Review 3:** mid-Jan 2027
 
 **Picking this up? Start with `docs/HANDOVER.md`**: what is done, and the next steps in order.
+For **Review 3** (mid-Jan 2027) the live plan is `docs/PLAN_REVIEW3.md`: the
+frozen evaluation protocol, six dated blocks, the two gates (B1 hit-centric
+reproduction, W4 harness equivalence) and the descope triggers.
 
 ---
 

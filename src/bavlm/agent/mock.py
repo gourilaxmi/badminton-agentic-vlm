@@ -45,11 +45,16 @@ class MockAgentBackend:
     """
     name = "mock:agent"
 
-    def __init__(self, answer_key: dict[str, str] | None = None, seed: int = 0) -> None:
+    def __init__(self, answer_key: dict[str, str] | None = None, seed: int = 0,
+                 mode: str = "oracle") -> None:
         self.key = answer_key or {}
+        self.mode = mode
         self.rng = random.Random(seed)
+        self._qid = None
 
     def generate(self, frames, prompt: str, **kw) -> str:
+        if "qid" in kw and kw.get("qid") is not None:
+            self._qid = kw.get("qid")
         if "You are the PLANNER" in prompt:
             return json.dumps(self._plan(prompt))
         if "You are the OBSERVER" in prompt:
@@ -154,7 +159,15 @@ class MockAgentBackend:
                                "part of the rally at higher density",
                     "answer": "", "cites": [], "explanation": ""}
         cites = eids[-2:] if eids else []
-        answer = self.key.get(q, "")
+        if self.mode == "refuse":
+            answer = ""
+        elif self.mode == "random":
+            answer = self.rng.choice("ABCD")
+        else:
+            if self._qid is not None and self._qid in self.key:
+                answer = self.key[self._qid]
+            else:
+                answer = self.key.get(q, "")
         return {
             "sufficient": True, "confidence": 0.82, "missing": "",
             "answer": answer,

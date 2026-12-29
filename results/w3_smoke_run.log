@@ -1,0 +1,21 @@
+[07:25:32] stage=agent limit=20 pool_max=300 pool_side=720
+[07:25:32] downloading fbbench annotations
+[07:25:33] fbbench questions=2413 selected=20
+[07:25:34] loaded K_q for 2413 clips from /kaggle/working/w3/e06.jsonl
+[07:25:34] resuming: 0 done, 0 failed/missing will retry
+[07:25:37] device=cuda
+[07:29:22] 1/20 action_classification/video_000001 gold C pred C K=10 uniq=8 rounds=3 tok=10039 parse_fail=0 224.763s
+[07:30:51] 2/20 action_localization/video_000201 gold C pred D K=19 uniq=18 rounds=3 tok=14027 parse_fail=0 88.429s
+[07:32:06] 3/20 action_prediction/video_000401 gold A pred C K=12 uniq=6 rounds=3 tok=8363 parse_fail=0 74.911s
+[07:33:09] 4/20 hitcount/video_000651 gold B pred C K=6 uniq=3 rounds=3 tok=5601 parse_fail=0 62.957s
+[07:34:12] 5/20 hitting_comment2_updated/video_000851 gold B pred B K=6 uniq=2 rounds=3 tok=5411 parse_fail=0 62.204s
+[07:41:55] 10/20 round_comment_updated/video_001951 gold B pred D K=12 uniq=6 rounds=3 tok=7027 parse_fail=0 103.548s
+[07:53:59] 20/20 moving_recognization/video_001502 gold B pred D K=24 uniq=24 rounds=3 tok=16696 parse_fail=0 100.638s
+[07:53:59] scores:
+[07:53:59]   action: n=6 acc=0.1667
+[07:53:59]   cognition: n=4 acc=0.7500
+[07:53:59]   count: n=4 acc=0.7500
+[07:53:59]   position: n=6 acc=0.3333
+[07:53:59]   overall: n=20 acc=0.4500 unparsed=0
+[07:53:59] summary: {"frames": {"K_q_mean": 12.85, "unique_frames_mean": 7.85, "frame_touches_mean": 13.7, "answer_frames_mean": 7.85}, "tokens": {"input_tokens_mean": 8550.45, "visual_tokens_mean": 5797.75, "planner_tokens_mean": 1151.4, "observer_tokens_mean": 4826.35, "reflector_tokens_mean": 806.95, "answer_tokens_mean": 1765.75}, "calls": {"planner": 55, "observer": 54, "reflector": 54, "answer": 20}, "rounds": {"mean": 2.7, "histogram": {"1": 3, "3": 17}}, "parse": {"json_calls": 162, "parse_failures": 1, "repairs": 1, "unrepaired_failures": 0, "parse_failure_rate": 0.0062}, "resolutions": {"high": 37, "low": 17}, "crops": {"full": 13, "player": 39, "rear": 2}, "errors": 0, "budget_violations": 0}
+[07:53:59] stage agent done

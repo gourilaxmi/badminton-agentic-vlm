@@ -1,0 +1,93 @@
+{
+  "n_matched": 20,
+  "n_agent_rows": 20,
+  "frame_mismatches_K_q_vs_e06": 0,
+  "budget_violations": 0,
+  "unparsed_agent": 0,
+  "unparsed_e06": 0,
+  "errors_agent": 0,
+  "overall": {
+    "n": 20,
+    "agent": 0.45,
+    "uniform": 0.5,
+    "delta_pt": -5.0,
+    "ci95_low_pt": -30.0,
+    "ci95_high_pt": 20.0,
+    "b_uniform_only_correct": 4,
+    "c_agent_only_correct": 3,
+    "mcnemar_exact_p": 1.0
+  },
+  "by_domain": {
+    "action": {
+      "n": 6,
+      "agent": 0.1667,
+      "uniform": 0.5,
+      "delta_pt": -33.33,
+      "ci95_low_pt": -66.67,
+      "ci95_high_pt": 0.0,
+      "b_uniform_only_correct": 2,
+      "c_agent_only_correct": 0,
+      "mcnemar_exact_p": 0.5
+    },
+    "cognition": {
+      "n": 4,
+      "agent": 0.75,
+      "uniform": 0.75,
+      "delta_pt": 0.0,
+      "ci95_low_pt": 0.0,
+      "ci95_high_pt": 0.0,
+      "b_uniform_only_correct": 0,
+      "c_agent_only_correct": 0,
+      "mcnemar_exact_p": 1.0
+    },
+    "count": {
+      "n": 4,
+      "agent": 0.75,
+      "uniform": 0.75,
+      "delta_pt": 0.0,
+      "ci95_low_pt": -75.0,
+      "ci95_high_pt": 75.0,
+      "b_uniform_only_correct": 1,
+      "c_agent_only_correct": 1,
+      "mcnemar_exact_p": 1.0
+    },
+    "position": {
+      "n": 6,
+      "agent": 0.3333,
+      "uniform": 0.1667,
+      "delta_pt": 16.67,
+      "ci95_low_pt": -33.33,
+      "ci95_high_pt": 66.67,
+      "b_uniform_only_correct": 1,
+      "c_agent_only_correct": 2,
+      "mcnemar_exact_p": 1.0
+    }
+  },
+  "frames": {
+    "K_q_mean": 12.85,
+    "agent_unique_frames_mean": 7.85,
+    "agent_frame_touches_mean": 13.7,
+    "agent_answer_frames_mean": 7.85,
+    "e06_n_frames_mean": 12.85
+  },
+  "tokens": {
+    "agent_input_tokens_mean": 8550.45,
+    "agent_visual_tokens_mean": 5797.75,
+    "e06_input_tokens_mean": 2529.2,
+    "e06_visual_tokens_mean": 2327.5
+  },
+  "rounds": {
+    "mean": 2.7,
+    "histogram": {
+      "1": 3,
+      "3": 17
+    }
+  },
+  "parse": {
+    "json_calls": 162,
+    "parse_failures": 1,
+    "repairs": 1,
+    "parse_failure_rate": 0.0062,
+    "unrepaired_failures": 0
+  }
+}

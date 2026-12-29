@@ -1,0 +1,22 @@
+{
+  "n_rallies": 168,
+  "mean_K_q": 16.76,
+  "mean_peaks": 9.92,
+  "mean_gold_hits": 9.61,
+  "tolerance_s": 0.25,
+  "space": "15 fps frame indices; hit coverage = gold hit point within 0.25 s of a selected frame",
+  "detected_peaks_vs_contact_start": {
+    "hit_centric": 0.9701,
+    "uniform": 0.9645
+  },
+  "detected_peaks_vs_interval_midpoint": {
+    "hit_centric": 0.6749,
+    "uniform": 0.9526
+  },
+  "gold_anchors_vs_interval_midpoint": {
+    "hit_centric": 0.9959,
+    "uniform": 0.9526
+  },
+  "rallies_det_start_gt_uniform": 20,
+  "rallies_det_start_lt_uniform": 25
+}

@@ -38,16 +38,23 @@ def build_prompt(question: str, evidence_lines: list[str], round_num: int, max_r
                           round_num=round_num, max_rounds=max_rounds)
 
 
-def parse(raw: str) -> Judgement:
+def parse(raw: str, strict: bool = False) -> Judgement:
     """Parse the reflector's JSON reply.
 
     A parse failure is conservative: insufficient with no answer. The loop then
     re-plans or, at the cap, ends with an empty answer that scores as a refusal
     (never silently defaults to "A").
+
+    With `strict=True` a parse failure raises ValueError instead, so the loop
+    can make one deterministic repair retry (W3 task 1).
     """
     try:
         obj = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
-    except (ValueError, json.JSONDecodeError):
+        if not isinstance(obj, dict):
+            raise ValueError("reflector reply is not a JSON object")
+    except (AttributeError, ValueError, json.JSONDecodeError) as e:
+        if strict:
+            raise ValueError(f"reflector reply is not valid JSON: {e}") from e
         return Judgement(sufficient=False, confidence=0.0,
                          missing="reflector reply was not valid JSON")
     try:

@@ -1,0 +1,29 @@
+[17:34:55] stage=agent limit=100 pool_max=300 pool_side=720
+[17:34:55] downloading fbbench annotations
+[17:34:56] fbbench questions=2413 selected=100
+[17:34:57] loaded K_q for 2413 clips from /kaggle/working/w3/e06.jsonl
+[17:34:57] resuming: 0 done, 0 failed/missing will retry
+[17:34:59] device=cuda
+[17:38:38] 1/100 action_classification/video_000001 gold C pred C K=10 uniq=8 rounds=3 tok=10039 parse_fail=0 219.424s
+[17:40:07] 2/100 action_localization/video_000201 gold C pred D K=19 uniq=18 rounds=3 tok=14027 parse_fail=0 88.77s
+[17:41:23] 3/100 action_prediction/video_000401 gold A pred C K=12 uniq=6 rounds=3 tok=8363 parse_fail=0 75.077s
+[17:42:26] 4/100 hitcount/video_000651 gold B pred C K=6 uniq=3 rounds=3 tok=5601 parse_fail=0 62.952s
+[17:43:28] 5/100 hitting_comment2_updated/video_000851 gold B pred B K=6 uniq=2 rounds=3 tok=5411 parse_fail=0 62.369s
+[17:51:13] 10/100 round_comment_updated/video_001951 gold B pred D K=12 uniq=6 rounds=3 tok=7027 parse_fail=0 103.849s
+[18:03:19] 20/100 moving_recognization/video_001502 gold B pred D K=24 uniq=24 rounds=3 tok=16696 parse_fail=0 100.693s
+[18:13:44] 30/100 hitting_localization_new/video_001103 gold A pred A K=12 uniq=6 rounds=2 tok=7347 parse_fail=0 51.887s
+[18:27:23] 40/100 hitcount/video_000654 gold D pred A K=25 uniq=24 rounds=3 tok=11964 parse_fail=0 105.443s
+[18:40:19] 50/100 action_localization/video_000205 gold B pred C K=19 uniq=6 rounds=1 tok=4156 parse_fail=0 25.026s
+[18:53:10] 60/100 select_detail_count_questions/video_002288 gold C pred B K=20 uniq=6 rounds=1 tok=3150 parse_fail=0 25.188s
+[19:06:05] 70/100 round_comment_updated/video_001956 gold C pred C K=24 uniq=12 rounds=3 tok=13714 parse_fail=0 133.653s
+[19:18:43] 80/100 moving_recognization/video_001507 gold D pred C K=13 uniq=12 rounds=3 tok=9348 parse_fail=0 108.808s
+[19:31:04] 90/100 hitting_localization_new/video_001108 gold C pred C K=16 uniq=10 rounds=2 tok=8940 parse_fail=0 52.355s
+[19:43:50] 100/100 hitcount/video_000659 gold B pred B K=18 uniq=5 rounds=1 tok=3164 parse_fail=0 33.133s
+[19:43:50] scores:
+[19:43:50]   action: n=27 acc=0.2593
+[19:43:50]   cognition: n=24 acc=0.3750
+[19:43:50]   count: n=25 acc=0.4400
+[19:43:50]   position: n=24 acc=0.4167
+[19:43:50]   overall: n=100 acc=0.3700 unparsed=0
+[19:43:50] summary: {"frames": {"K_q_mean": 15.23, "unique_frames_mean": 8.68, "frame_touches_mean": 14.04, "answer_frames_mean": 8.68}, "tokens": {"input_tokens_mean": 8323.12, "visual_tokens_mean": 5685.5, "planner_tokens_mean": 1069.79, "observer_tokens_mean": 4537.44, "reflector_tokens_mean": 776.13, "answer_tokens_mean": 1939.76}, "calls": {"planner": 261, "observer": 259, "reflector": 259, "answer": 100}, "rounds": {"mean": 2.59, "histogram": {"1": 15, "2": 11, "3": 74}}, "parse": {"json_calls": 777, "parse_failures": 2, "repairs": 2, "unrepaired_failures": 0, "parse_failure_rate": 0.0026}, "resolutions": {"high": 146, "low": 113}, "crops": {"full": 99, "player": 146, "rear": 14}, "errors": 0, "budget_violations": 0}
+[19:43:50] stage agent done

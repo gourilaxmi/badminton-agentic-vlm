@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "note": "Fixed question bank for scripts/07_demo_qa.py. Same five questions for every clip, so runs across clips are comparable. Options must be exactly A-D. Edit freely; the script validates the file on load.",
+  "questions": [
+    {
+      "id": "count.strokes",
+      "domain": "count",
+      "question": "How many strokes did the bottom player hit in this rally?",
+      "options": {
+        "A": "1 to 2 strokes",
+        "B": "3 to 4 strokes",
+        "C": "5 to 6 strokes",
+        "D": "7 or more strokes"
+      }
+    },
+    {
+      "id": "action.last_shot",
+      "domain": "action",
+      "question": "What type of shot did the bottom player play as the last shot of the rally?",
+      "options": {
+        "A": "Clear",
+        "B": "Drop shot",
+        "C": "Smash",
+        "D": "Net shot"
+      }
+    },
+    {
+      "id": "position.last_landing",
+      "domain": "position",
+      "question": "Where in the court did the final shot land?",
+      "options": {
+        "A": "Left front court",
+        "B": "Right front court",
+        "C": "Mid court",
+        "D": "Back court"
+      }
+    },
+    {
+      "id": "cognition.point_reason",
+      "domain": "cognition",
+      "question": "Why was the point lost?",
+      "options": {
+        "A": "The opponent hit an outright winner",
+        "B": "An unforced error by the player who lost",
+        "C": "A net fault or serve fault",
+        "D": "The shuttle landed out"
+      }
+    },
+    {
+      "id": "cognition.tactics",
+      "domain": "cognition",
+      "question": "What best describes the tactical pattern of this rally?",
+      "options": {
+        "A": "Attack down the line",
+        "B": "Cross-court distribution to move the opponent",
+        "C": "Net battle in the forecourt",
+        "D": "Defensive lifts to the back court"
+      }
+    }
+  ]
+}

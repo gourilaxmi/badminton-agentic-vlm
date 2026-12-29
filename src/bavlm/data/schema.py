@@ -57,6 +57,9 @@ class Evidence:
     confidence: float | None = None
     source: Literal["vlm", "pose", "tracker"] = "vlm"
     eid: str = ""                       # stable id, assigned by the loop
+    reported_span: Span | None = None   # the span the observer reported, before clamping
+    clamped: bool = False               # True if the span was clamped to shown frames
+    flags: list[str] = field(default_factory=list)  # e.g. span_has_no_shown_frame
 
     def to_prompt_line(self) -> str:
         bits = [f"[{self.span.start:.2f}-{self.span.end:.2f}s]"]
@@ -88,9 +91,21 @@ class Trace:
     cited: list[str] = field(default_factory=list)   # eids the answer cites
     answer: str = ""
     explanation: str = ""
-    frames_used: int = 0
-    input_tokens: int = 0
+    frames_used: int = 0            # total frames shown (touches, re-looks counted)
+    frame_touches: int = 0          # alias of frames_used, reported as touches
+    unique_frames: int = 0          # distinct frames across all rounds (hard cap K_q)
+    input_tokens: int = 0           # sum over every model call (planner/observer/reflector/answer)
     wall_seconds: float = 0.0
+    # W3 audit fields (defaults keep old traces readable)
+    answer_frames: int = 0          # unique frames re-shown in the scored answer call
+    answer_tokens: int = 0          # input tokens of the scored answer call
+    choice_logprobs: dict | None = None
+    answer_prompt: str = ""
+    calls: list[dict] = field(default_factory=list)  # one entry per model call
+    json_calls: int = 0             # primary (non-repair) JSON calls
+    parse_failures: int = 0         # primary JSON replies that failed to parse
+    repairs: int = 0                # parse failures fixed by the one repair retry
+
 
     def cited_evidence(self) -> list[Evidence]:
         keep = set(self.cited)

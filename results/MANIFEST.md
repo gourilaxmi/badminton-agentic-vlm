@@ -16,6 +16,102 @@ One row per reported run. A number without a row here does not go in the report.
 | 2026-10-18 09:13 UTC | e06_full | Qwen/Qwen3-VL-8B-Instruct | uniform 2 FPS, short side 448, cap 25 | 14.0 avg | FBBench n=2413 | 3c641a3 | e06_full_Qwen3-VL-8B-Instruct.jsonl |
 | 2026-10-18 10:19 UTC | e07_loop_demo (**qualitative, no accuracy claimed**) | mock:agent | agentic loop, budget 25/round, max 3 rounds | 0 (no cache) | FBBench n=10 | see git log | loop_demo_traces.jsonl |
 | 2026-10-20 15:33 UTC | e07_loop_demo rerun on real frames (**qualitative, mock agent, no accuracy claimed**) | mock:agent | agentic loop, budget 25/round, max 3 rounds, 2 FPS 448 px cache | 157 total | FBBench n=10 | see git log | loop_demo_traces.jsonl; frames in results/frames/, figures in results/figures/ |
+| 2026-12-16 | w2_gold_coverage (selection-level, gate B1) | n/a (gold hits) | hit-centric (gold anchors) | min(25,n) | 20K val (5 matches, 168 rallies) | 1dcb02c | hit_coverage.json |
+| 2026-12-26 | w2_hit_centric_arm (kernel v19; detector head v2, val frame AP 0.5518; fixed sampler, peak threshold 0.25) | Qwen/Qwen3-VL-8B-Instruct | hit-centric (detected peaks, 0.3 s min distance, 0.25 threshold) | K_q = min(25,n) | FBBench n=500 | bb2d14c + a650d2c | hit_centric_arm.jsonl, hit_centric_arm_scores.json, hit_centric_detector_manifest.json, hit_centric_detector_outputs.jsonl (overall 0.3220; action 0.2540, cognition 0.5000, count 0.3548, position 0.1825) |
+| 2026-12-26 | w2_gate_b1_uniform_ref (e06_full rows for the 500 w2_hit_centric_arm qids, equal K_q per question) | Qwen/Qwen3-VL-8B-Instruct | uniform 2 FPS, short side 448, cap 25 | 14.8 avg (same as arm) | FBBench n=500 | 3c641a3 | e06_full_Qwen3-VL-8B-Instruct.jsonl subset (overall 0.3440; action 0.2778, cognition 0.5000, count 0.4113, position 0.1905) |
+| 2026-12-26 | w2_detected_coverage (selection-level, gate B1) | n/a (detected peaks, head v2) | hit-centric (detected peaks) vs uniform | K_q = min(25, round(duration_s*2)) per rally, mean 16.8 | 20K val (5 matches, 168 rallies) | e61310a + bb2d14c | hit_coverage_detected.json (re-derived by scripts/08_w2_coverage.py; baseline 0.8227 vs uniform 0.9645; after sampler fix contact-start coverage 0.9701 vs uniform 0.9645, midpoint 0.6749 vs 0.9526, gold-anchor midpoint 0.9959) |
+| 2026-12-26 | w2_gold_upper_bound (selection-level, descope ladder; 20K-only, cannot run on FBBench) | n/a (gold hits) | hit-centric (gold anchors, same allocate rule) vs uniform | K_q = min(25, round(duration_s*2), n15) per rally, mean 16.8 | 20K val (5 matches, 168 rallies) | 1948967 | hit_coverage_gold.json (scripts/08_w2_gold.py; gold anchors 0.9959 vs uniform 0.9645 against contact starts, 0.9959 vs 0.9526 against midpoints; paired +3.15 pt, 95% CI +1.71 to +4.65; higher on 23 rallies, lower on 0, equal on 145) |
+| 2026-12-28 07:54 UTC | w3_agent_smoke (W3 acceptance check, plumbing only, n=20, not a comparison result) | Qwen/Qwen3-VL-8B-Instruct | agent loop: planner/observer/reflector, one JSON repair retry, K_q unique frame cap (= e06 n_frames), scored answer | 7.85 avg unique of 12.85 avg K_q | FBBench n=20 (first 20 of the 500 subset) | 49116b1 | w3_smoke_agent_arm.jsonl, w3_smoke_agent_traces.jsonl, w3_smoke_agent_arm_scores.json, w3_smoke_run.log, w3_smoke_compare.json |
+| 2026-12-28 19:44 UTC | w3_agent_arm_pilot (screening pilot, n=100, first 100 of the 500 subset; full 500 arm is W4) | Qwen/Qwen3-VL-8B-Instruct | agent loop: planner/observer/reflector, one JSON repair retry, K_q unique frame cap (= e06 n_frames), scored answer | 8.68 avg unique of 15.23 avg K_q | FBBench n=100 (action 27, count 25, cognition 24, position 24) | 49116b1 + 41acdb0 | w3_pilot_agent_arm.jsonl, w3_pilot_agent_traces.jsonl, w3_pilot_agent_arm_scores.json, w3_pilot_run.log, w3_pilot_compare.json (overall 0.3700 vs e06 0.3100; action 0.2593, cognition 0.3750, count 0.4400, position 0.4167) |
+
+**2026-12-26 W2 gate B1 accuracy note (500 FBBench questions, paired by qid, fixed sampler, kernel v19):**
+hit-centric arm vs uniform e06 on the same questions and same K_q per question
+(0 frame mismatches, 0 unparsed). Overall 0.3220 vs 0.3440
+(delta -0.0220), paired McNemar b=20 (arm wins), c=31 (uniform wins), exact
+p=0.1608. Per domain: action 0.2540 vs 0.2778 (b=7, c=10, p=0.6291),
+cognition 0.5000 vs 0.5000 (b=6, c=6, p=1.0), count 0.3548 vs 0.4113
+(b=2, c=9, p=0.0654), position 0.1825 vs 0.1905 (b=5, c=6, p=1.0).
+Gate B1 accuracy level is not met; hit-centric is not better than uniform. The
+stale pre-fix arm (kernel v18) was 0.3260 overall, so the fix changed the
+result by -0.0040. With the 0.25 threshold the detector finds more peaks
+(mean 32.4 per question, old 22.8), and count is lower than uniform. Detector
+manifest: 0 errors, val frame AP 0.5518, peak recall 0.9901 / precision 0.9688
+within 0.4 s, hit-count diagnostic Pearson 0.9096 on 42 questions (mean 11.357
+detected peaks vs 8.048 gold). Source rows: `hit_centric_arm.jsonl`,
+`hit_centric_detector_outputs.jsonl` and the matching
+e06_full_Qwen3-VL-8B-Instruct.jsonl rows.
+
+**2026-12-26 W2 gate B1 selection note (20K val, 168 rallies, same K_q per rally, mean K_q 16.8):**
+hit coverage = fraction of gold hits with a selected frame within 0.25 s.
+Before the sampler fix (commit e61310a): detected-peak hit-centric 0.8227 vs
+uniform 0.9645 against hit contacts (interval start), 0.6475 vs 0.9526 against
+hit interval midpoints; uniform higher on 129 rallies, hit-centric on 10.
+Cause: integer peaks were read as seconds and clamped to the end of the rally,
+and the K//2 anchor cap dropped 305 of 1615 hits as anchors.
+After the fix (commit bb2d14c): hit-centric 0.9701 vs uniform 0.9645 against hit
+contacts, 0.6749 vs 0.9526 against midpoints, gold anchors (midpoints) 0.9959.
+Higher on 20 rallies, lower on 25, equal on 123; paired mean difference
++0.57 pt (95% CI +-1.65 pt). Gate B1 selection level passes on the point
+estimate, with a small margin. The accuracy-level arm was then re-run with the
+fixed sampler (kernel v19, commit a650d2c); see the accuracy note above. The earlier gold check
+(hit 0.9633 vs uniform 0.9384) used K = min(25, n) and native-frame dense
+indices, so it is not the same setting.
+
+**2026-12-28 W3 agent smoke note (20 FBBench questions, kernel v2, commit 49116b1, plumbing only, not a comparison result):**
+The real Qwen3-VL-8B planner/observer/reflector loop ran end to end on the
+first 20 questions of the 500-question subset. 20/20 traces, 0 uncaught
+errors, 0 budget violations, 0 frame mismatches between K_q and e06 n_frames,
+0 unparsed answers. JSON parse failures: 1 of 162 primary JSON calls (0.62%),
+fixed by the one repair retry (0 unrepaired); the first smoke (kernel v1,
+5f61594) failed this check at 21/159 (13.2%), mainly observer replies wrapped
+in prose, fixed in 49116b1. Observations: mean 2.7 rounds (3 rounds: 17, 1
+round: 3); planner chose high resolution 37/54 rounds, crop player 39, full 13,
+rear 2; 49 of 67 evidence spans (73%) were clamped to the shown-frame range and
+flagged (`span_clamped_to_shown_range`), with `reported_span` stored. Frames:
+7.85 unique shown vs 12.85 K_q; frame touches 13.7; answer re-show 7.85
+frames. Tokens per question: 8,550 input (5,798 visual) vs e06 2,529 input
+(2,328 visual) on the same 20. Wall-clock mean 84.8 s/question (median 79.4,
+first question includes model load). Accuracy on the 20: agent 0.4500 vs e06
+0.5000 (b=4, c=3, exact McNemar p=1.0; CI too wide to use as a result).
+Per domain: action 0.1667 vs 0.5000, cognition 0.7500 vs 0.7500, count
+0.7500 vs 0.7500, position 0.3333 vs 0.1667. Source rows:
+`w3_smoke_agent_arm.jsonl`, `w3_smoke_agent_traces.jsonl`,
+`w3_smoke_compare.json`.
+
+**2026-12-28 W3 agent pilot note (100 FBBench questions, kernel v3, commits 49116b1 + 41acdb0, screening pilot):**
+The real Qwen3-VL-8B agent loop ran on the first 100 questions of the same
+deterministic 500-question subset (action 27, count 25, cognition 24,
+position 24), each capped at its own K_q = e06 n_frames. 100/100 traces,
+0 uncaught errors, 0 budget violations, 0 frame mismatches, 0 unparsed.
+JSON parse failures: 2 of 777 primary JSON calls (0.26%), both fixed by the
+one repair retry (0 unrepaired).
+
+Accuracy vs uniform e06 on the same 100 questions: overall 0.3700 vs 0.3100
+(+6.0 pt, 95% CI -5.0 to +17.0, McNemar b=14 uniform-only correct, c=20
+agent-only correct, exact p=0.3915). Per domain: action 0.2593 vs 0.2593
+(n=27, b=4, c=4, p=1.0), cognition 0.3750 vs 0.5000 (n=24, b=4, c=1,
+p=0.3750), count 0.4400 vs 0.2800 (n=25, b=4, c=8, p=0.3877), position
+0.4167 vs 0.2083 (n=24, b=2, c=7, p=0.1797). The intervals are wide, so this
+pilot is screening only; the 500-question arm stays in W4.
+
+Cost: mean 8,323 input tokens (5,686 visual) vs e06 3,003 input (2,779
+visual) on the same 100. Frames: 8.68 unique shown of 15.23 K_q, 14.04 frame
+touches, 8.68 answer re-show frames. Rounds mean 2.59 (1 round: 15, 2: 11,
+3: 74). Planner chose high resolution 146/259 rounds, crop player 146, full
+99, rear 14. Wall-clock 77.1 s/question (median 75.7, max 219.4 includes
+model load); kernel run 17:34:55 to 19:43:50 UTC (2 h 9 min). Source rows:
+`w3_pilot_agent_arm.jsonl`, `w3_pilot_agent_traces.jsonl`,
+`w3_pilot_compare.json`, `w3_pilot_run.log`.
+
+**2026-12-28 W3 protocol note (dated change, recorded before the comparison arm):**
+The agent's candidate pool is decoded from the clip at native fps, capped at
+POOL_MAX = 300 frames per clip and short side 720, outside kernel output, and
+deleted after each question (K_q <= 25, so the cap is >= 12x K_q). Per-round
+frame budget is ceil(K_q / 2); round 2+ gets the remaining unique budget; the
+hard cap is K_q unique frames across all rounds. `frame_touches` counts
+observation-round frames only; the answer re-show is counted in
+`answer_frames`. The planner prompt states that the budget is shared across
+rounds. No change to the twelve rules.
 
 ## Dataset revisions
 
