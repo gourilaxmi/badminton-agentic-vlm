@@ -35,7 +35,6 @@ import gc
 import importlib.util
 import json
 import pathlib
-import re
 import shutil
 import sys
 import time
@@ -44,6 +43,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from bavlm.agent import observer  # noqa: E402
 from bavlm.agent.loop import ANSWER_SHORT_SIDE, answer_prompt  # noqa: E402
 from bavlm.eval.fbbench import load_questions, score  # noqa: E402
 from bavlm.models.backend import build_backend  # noqa: E402
@@ -61,7 +61,6 @@ def _load_w3():
 
 
 W3 = _load_w3()
-_TS_MS = re.compile(r"_(\d+)\.jpe?g$", re.IGNORECASE)
 
 
 def uniform_positions(times: list[float], native_fps: float, k: int) -> list[int]:
@@ -178,17 +177,15 @@ def main() -> int:
                     paths = [str(p) for p in sorted(cdir.glob("*.jpg"))]
                     if not paths:
                         raise FileNotFoundError(f"no cached frames in {cdir}")
-                    times = [int(m.group(1)) / 1000.0 if (m := _TS_MS.search(p)) else 0.0
-                             for p in paths]
+                    times = [observer._frame_time(p, i, 2.0)
+                             for i, p in enumerate(paths)]
                     K = kq_map.get(q.clip_id)
                     if K is None:
-                        K = len(paths)
+                        K = min(25, len(paths))   # same cap as the e06 baseline
                     K = max(1, min(int(K), len(paths)))
-                    if len(paths) > K:
-                        step = len(paths) / K
-                        idx = [int(i * step) for i in range(K)]
-                    else:
-                        idx = list(range(len(paths)))
+                    # uniform pick identical to backend.load_frames
+                    step = len(paths) / K
+                    idx = [int(i * step) for i in range(K)]
                     frames = [paths[i] for i in idx]
                     ts = [times[i] for i in idx]
                 else:
@@ -236,8 +233,9 @@ def main() -> int:
                 row["error"] = f"{type(e).__name__}: {e}"
                 row["seconds"] = round(time.time() - t0, 3)
             finally:
-                shutil.rmtree(clip_tmp, ignore_errors=True)
-                shutil.rmtree(clip_dir, ignore_errors=True)
+                if not cache_mode:
+                    shutil.rmtree(clip_tmp, ignore_errors=True)
+                    shutil.rmtree(clip_dir, ignore_errors=True)
 
             arm_fh.write(json.dumps(row) + "\n")
             arm_fh.flush()
