@@ -23,6 +23,7 @@ One row per reported run. A number without a row here does not go in the report.
 | 2026-12-26 | w2_gold_upper_bound (selection-level, descope ladder; 20K-only, cannot run on FBBench) | n/a (gold hits) | hit-centric (gold anchors, same allocate rule) vs uniform | K_q = min(25, round(duration_s*2), n15) per rally, mean 16.8 | 20K val (5 matches, 168 rallies) | 1948967 | hit_coverage_gold.json (scripts/08_w2_gold.py; gold anchors 0.9959 vs uniform 0.9645 against contact starts, 0.9959 vs 0.9526 against midpoints; paired +3.15 pt, 95% CI +1.71 to +4.65; higher on 23 rallies, lower on 0, equal on 145) |
 | 2026-12-28 07:54 UTC | w3_agent_smoke (W3 acceptance check, plumbing only, n=20, not a comparison result) | Qwen/Qwen3-VL-8B-Instruct | agent loop: planner/observer/reflector, one JSON repair retry, K_q unique frame cap (= e06 n_frames), scored answer | 7.85 avg unique of 12.85 avg K_q | FBBench n=20 (first 20 of the 500 subset) | 49116b1 | w3_smoke_agent_arm.jsonl, w3_smoke_agent_traces.jsonl, w3_smoke_agent_arm_scores.json, w3_smoke_run.log, w3_smoke_compare.json |
 | 2026-12-28 19:44 UTC | w3_agent_arm_pilot (screening pilot, n=100, first 100 of the 500 subset; full 500 arm is W4) | Qwen/Qwen3-VL-8B-Instruct | agent loop: planner/observer/reflector, one JSON repair retry, K_q unique frame cap (= e06 n_frames), scored answer | 8.68 avg unique of 15.23 avg K_q | FBBench n=100 (action 27, count 25, cognition 24, position 24) | 49116b1 + 41acdb0 | w3_pilot_agent_arm.jsonl, w3_pilot_agent_traces.jsonl, w3_pilot_agent_arm_scores.json, w3_pilot_run.log, w3_pilot_compare.json (overall 0.3700 vs e06 0.3100; action 0.2593, cognition 0.3750, count 0.4400, position 0.4167) |
+| 2026-12-29 19:14 UTC | w4_agent_arm (full 500-question W4 agent arm, kernel v4, LIMIT=None) | Qwen/Qwen3-VL-8B-Instruct | agent loop: planner/observer/reflector, one JSON repair retry, K_q unique frame cap (= e06 n_frames), scored answer | 8.77 avg unique of 14.83 avg K_q | FBBench n=500 (action 126, count 124, cognition 124, position 126) | 13e35bd | w4_agent_arm.jsonl, w4_agent_traces.jsonl, w4_agent_arm_scores.json, w4_run.log, w4_agent_compare.json (overall 0.3400 vs e06 0.3440; action 0.2381, cognition 0.4194, count 0.4274, position 0.2778) |
 
 **2026-12-26 W2 gate B1 accuracy note (500 FBBench questions, paired by qid, fixed sampler, kernel v19):**
 hit-centric arm vs uniform e06 on the same questions and same K_q per question
@@ -102,6 +103,30 @@ touches, 8.68 answer re-show frames. Rounds mean 2.59 (1 round: 15, 2: 11,
 model load); kernel run 17:34:55 to 19:43:50 UTC (2 h 9 min). Source rows:
 `w3_pilot_agent_arm.jsonl`, `w3_pilot_agent_traces.jsonl`,
 `w3_pilot_compare.json`, `w3_pilot_run.log`.
+
+**2026-12-29 W4 agent arm note (500 FBBench questions, kernel v4, commit 13e35bd, full agent arm):**
+The real Qwen3-VL-8B agent loop ran on all 500 questions of the same
+deterministic subset (action 126, count 124, cognition 124, position 126),
+each capped at its own K_q = e06 n_frames. 500/500 rows and traces, 0 uncaught
+errors, 0 budget violations, 0 frame mismatches between K_q and e06 n_frames,
+0 unparsed answers. JSON parse failures: 9 of 3,984 primary JSON calls (0.23%),
+7 fixed by the one repair retry, 2 unrepaired.
+
+Accuracy vs uniform e06 on the same 500 questions: overall 0.3400 vs 0.3440
+(delta -0.4 pt, 95% CI -5.0 to +4.0, McNemar b=63 uniform-only correct, c=61
+agent-only correct, exact p=0.9285). Per domain: action 0.2381 vs 0.2778
+(n=126, b=18, c=13, p=0.4731), cognition 0.4194 vs 0.5000 (n=124, b=17, c=7,
+p=0.0639), count 0.4274 vs 0.4113 (n=124, b=17, c=19, p=0.8679), position
+0.2778 vs 0.1905 (n=126, b=11, c=22, p=0.0801).
+
+Cost: mean 8,491 input tokens (5,788 visual) vs e06 2,928 input (2,705 visual)
+on the same 500. Frames: 8.77 unique shown of 14.83 K_q, 14.13 frame touches,
+8.77 answer re-show frames. Rounds mean 2.66 (1 round: 57, 2: 58, 3: 385).
+Planner chose high resolution 745/1,328 rounds, crop player 716, full 519,
+rear 70, net 23. Wall-clock 78.3 s/question (median 75.2, max 226.1); kernel
+run 08:19:16 to 19:14:13 UTC on 29 Dec (10 h 55 min). Source rows:
+`w4_agent_arm.jsonl`, `w4_agent_traces.jsonl`, `w4_agent_arm_scores.json`,
+`w4_run.log`, `w4_agent_compare.json`.
 
 **2026-12-28 W3 protocol note (dated change, recorded before the comparison arm):**
 The agent's candidate pool is decoded from the clip at native fps, capped at

@@ -406,6 +406,40 @@ W4. Source rows: `w3_pilot_agent_arm.jsonl`, `w3_pilot_agent_traces.jsonl`,
 `w3_pilot_compare.json`, `w3_pilot_run.log`; MANIFEST row
 `w3_agent_arm_pilot`.
 
+**W4 agent arm result (29 Dec 2026, 08:19–19:14 UTC, kernel v4, commit 13e35bd, n=500):**
+The full 500-question arm ran on the same deterministic subset as the pilot
+(action 126, count 124, cognition 124, position 126). Each question was
+capped at its own K_q = e06 n_frames (mean 14.83; 0 frame mismatches,
+0 budget violations, 0 errors, 0 unparsed, 500/500 traces). JSON parse
+failures: 9/3,984 = 0.23%, 7 repaired, 2 unrepaired.
+
+Paired result vs uniform e06 on the same 500 questions:
+
+| Domain | n | Agent | e06 | Delta (pt) | 95% CI (pt) | b / c | McNemar p |
+|---|---|---|---|---|---|---|---|
+| Action | 126 | 0.2381 | 0.2778 | -3.97 | -12.70 to +4.76 | 18 / 13 | 0.4731 |
+| Cognition | 124 | 0.4194 | 0.5000 | -8.06 | -15.32 to 0.00 | 17 / 7 | 0.0639 |
+| Count | 124 | 0.4274 | 0.4113 | +1.61 | -8.06 to +11.29 | 17 / 19 | 0.8679 |
+| Position | 126 | 0.2778 | 0.1905 | +8.73 | 0.00 to +18.25 | 11 / 22 | 0.0801 |
+| **Overall** | **500** | **0.3400** | **0.3440** | **-0.40** | **-5.00 to +4.00** | **63 / 61** | **0.9285** |
+
+b = uniform right, agent wrong; c = agent right, uniform wrong.
+
+Cost: mean 8,491 input tokens (5,788 visual) vs e06 2,928 input (2,705
+visual); 8.77 unique frames shown of 14.83 K_q, 14.13 frame touches, 8.77
+answer re-show frames; rounds mean 2.66 (1: 57, 2: 58, 3: 385); planner
+chose high resolution 745/1,328 rounds. Wall-clock 78.3 s/question (median
+75.2, max 226.1; kernel run 08:19:16 to 19:14:13 UTC, 10 h 55 min).
+
+Read: the agent and uniform e06 are at parity overall (delta -0.4 pt, CI
+includes zero, p=0.93). Position is higher and cognition is lower, but neither
+passes p < 0.05 (p=0.0801 and p=0.0639). The pilot's overall +6.0 pt does
+not hold on 500 questions. The agent uses about 2.9x the input tokens of e06
+on the same frames. This is the W4 task 1 agent arm only; the harness-
+equivalence check (task 2) and the K-sweep (task 3) are not done. Source
+rows: `w4_agent_arm.jsonl`, `w4_agent_traces.jsonl`, `w4_agent_compare.json`,
+`w4_run.log`; MANIFEST row `w4_agent_arm`.
+
 ### W4 · 29 Dec – 4 Jan — first real comparison, screening scale
 
 | # | Task | Owner | Acceptance |
@@ -413,6 +447,10 @@ W4. Source rows: `w3_pilot_agent_arm.jsonl`, `w3_pilot_agent_traces.jsonl`,
 | 1 | 500 questions × five arms, same questions, same pool | D4 | one JSONL per arm, resumable, 0 errors |
 | 2 | Harness-equivalence check vs `e06` | D4 | uniform-K within ±2 pts overall, per domain within ±3 |
 | 3 | K-sweep: agent-K vs uniform-K at K ∈ {8, 16, 25} | D4 | three paired points per domain |
+
+**W4 agent arm outcome (29 Dec):** task 1 is done for the agent arm (500/500
+rows, 0 errors). Agent 0.3400 vs uniform e06 0.3440 overall; no overall gain.
+Tasks 2 and 3 are open.
 
 **Gate W4** — the four-arm table exists with CIs, and the harness check
 passed. If the harness check fails, stop: a comparison across harnesses is not

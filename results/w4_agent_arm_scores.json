@@ -1,0 +1,76 @@
+{
+  "n": 500,
+  "overall": 0.34,
+  "unparsed": 0,
+  "by_domain": {
+    "action": {
+      "n": 126,
+      "accuracy": 0.2381,
+      "sec_per_q": 63.055
+    },
+    "cognition": {
+      "n": 124,
+      "accuracy": 0.4194,
+      "sec_per_q": 87.987
+    },
+    "count": {
+      "n": 124,
+      "accuracy": 0.4274,
+      "sec_per_q": 94.612
+    },
+    "position": {
+      "n": 126,
+      "accuracy": 0.2778,
+      "sec_per_q": 67.994
+    }
+  },
+  "summary": {
+    "frames": {
+      "K_q_mean": 14.834,
+      "unique_frames_mean": 8.766,
+      "frame_touches_mean": 14.126,
+      "answer_frames_mean": 8.766
+    },
+    "tokens": {
+      "input_tokens_mean": 8490.97,
+      "visual_tokens_mean": 5788.43,
+      "planner_tokens_mean": 1095.1,
+      "observer_tokens_mean": 4638.72,
+      "reflector_tokens_mean": 799.924,
+      "answer_tokens_mean": 1957.226
+    },
+    "calls": {
+      "planner": 1337,
+      "observer": 1328,
+      "reflector": 1328,
+      "answer": 500
+    },
+    "rounds": {
+      "mean": 2.656,
+      "histogram": {
+        "1": 57,
+        "2": 58,
+        "3": 385
+      }
+    },
+    "parse": {
+      "json_calls": 3984,
+      "parse_failures": 9,
+      "repairs": 7,
+      "unrepaired_failures": 2,
+      "parse_failure_rate": 0.0023
+    },
+    "resolutions": {
+      "high": 745,
+      "low": 583
+    },
+    "crops": {
+      "full": 519,
+      "net": 23,
+      "player": 716,
+      "rear": 70
+    },
+    "errors": 0,
+    "budget_violations": 0
+  }
+}
