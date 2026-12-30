@@ -440,6 +440,38 @@ equivalence check (task 2) and the K-sweep (task 3) are not done. Source
 rows: `w4_agent_arm.jsonl`, `w4_agent_traces.jsonl`, `w4_agent_compare.json`,
 `w4_run.log`; MANIFEST row `w4_agent_arm`.
 
+**W4 uniform-K result (30 Dec 2026, 05:09–06:20 UTC, kernel v1, commit 244bac7, n=500):**
+Harness-equivalence check (task 2). Uniform 2 FPS frames, capped at K_q = e06
+n_frames per question, ran through the agent harness's scored answer step only
+(`answer_prompt` with no evidence, `short_side=448`, `crop="full"`, explicit
+timestamps; one round, 0 JSON calls). 500/500 rows, 0 errors, 0 unparsed,
+0 budget violations, 0 frame mismatches (mean 14.834 frames, identical to e06;
+mean 2,928.1 input and 2,704.8 visual tokens, identical to e06).
+
+Paired result vs uniform e06 on the same 500 questions:
+
+| Domain | n | Uniform-K | e06 | Delta (pt) | 95% CI (pt) | b / c | McNemar p | Gate (+-3 pt) |
+|---|---|---|---|---|---|---|---|---|
+| Action | 126 | 0.2540 | 0.2778 | -2.38 | -6.35 to +0.79 | 4 / 1 | 0.3750 | pass |
+| Cognition | 124 | 0.5161 | 0.5000 | +1.61 | -1.61 to +4.84 | 1 / 3 | 0.6250 | pass |
+| Count | 124 | 0.3710 | 0.4113 | -4.03 | -8.06 to 0.00 | 6 / 1 | 0.1250 | **FAIL** |
+| Position | 126 | 0.1667 | 0.1905 | -2.38 | -7.14 to +2.38 | 6 / 3 | 0.5078 | pass |
+| **Overall** | **500** | **0.3260** | **0.3440** | **-1.80** | **-3.80 to +0.20** | **17 / 8** | **0.1078** | **pass (+-2 pt)** |
+
+b = uniform right, uniform-K wrong; c = uniform-K right, uniform wrong.
+
+Read: the overall gate passes (-1.80 pt, CI includes zero, p=0.11) and three of
+four domains pass, but Count is -4.03 pt and is outside the +-3 pt per-domain
+gate, so the harness-equivalence check is **not passed as a whole**. Frames and
+token counts match e06 exactly, so the difference is not a frame-budget or
+resolution mismatch; it comes from the harness path itself (native-fps decode
+and re-encode at quality 88, resize 720 -> 448, explicit timestamps in the
+prompt). The paired exact test on Count is not significant (p=0.125). Per Gate
+W4 ("If the harness check fails, stop"), the K-sweep (task 3) is not started
+until this is resolved or the team decides how to treat a single-domain miss.
+Source rows: `w4_uniform_k_arm.jsonl`, `w4_uniform_k_scores.json`,
+`w4_uniform_run.log`, `w4_uniform_compare.json`; MANIFEST row `w4_uniform_k_arm`.
+
 ### W4 · 29 Dec – 4 Jan — first real comparison, screening scale
 
 | # | Task | Owner | Acceptance |
@@ -450,7 +482,9 @@ rows: `w4_agent_arm.jsonl`, `w4_agent_traces.jsonl`, `w4_agent_compare.json`,
 
 **W4 agent arm outcome (29 Dec):** task 1 is done for the agent arm (500/500
 rows, 0 errors). Agent 0.3400 vs uniform e06 0.3440 overall; no overall gain.
-Tasks 2 and 3 are open.
+**W4 uniform-K outcome (30 Dec):** task 2 is done (500/500 rows, 0 errors).
+Overall passes (-1.80 pt); Count fails the per-domain gate (-4.03 pt). Task 3
+(K-sweep) is open and blocked by the unresolved Count miss.
 
 **Gate W4** — the four-arm table exists with CIs, and the harness check
 passed. If the harness check fails, stop: a comparison across harnesses is not
