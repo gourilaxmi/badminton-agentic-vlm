@@ -4,7 +4,7 @@ Where the project stands and how to pick it up. Read this after
 `START_HERE.md`. Who did what is in `docs/WORKLOG.md`; what the data actually
 contains is in `results/dataset_report.md`.
 
-**Last updated:** Tue 8 Dec 2026 · **Review 2:** done (Wed 21 Oct) · **Review 3:** mid-Jan 2027
+**Last updated:** Wed 30 Dec 2026 · **Review 2:** done (Wed 21 Oct) · **Review 3:** mid-Jan 2027
 
 **Picking this up? Start with `docs/HANDOVER.md`**: what is done, and the next steps in order.
 For **Review 3** (mid-Jan 2027) the live plan is `docs/PLAN_REVIEW3.md`: the
@@ -20,6 +20,32 @@ reproduction, W4 harness equivalence) and the descope triggers.
 | **G1** dataset report, zero overlap, schema pinned | Mon 12 Oct | **Done** Mon 12 Oct. FBBench's 20 source matches (published with the 20K release) are held out; training uses the other 50, split by match in `configs/split_20k.json`. Label vocabulary matches the paper. See `results/dataset_report.md`. A frame-fingerprint spot check before fine-tuning is still advised |
 | **G2** one question answered end to end on Kaggle | Wed 14 Oct | **Done** Sun 11 Oct: 10-question smoke test on T4 × 2 (below) |
 | **G3** ≥500 questions scored, screening table | Fri 16 Oct | **Done** Sun 11 Oct: e01, e02, e03 (below) |
+
+---
+
+## W4 readout (29 Dec 2026)
+
+The full 500-question agent arm ran on FBBench (kernel v4, commit `13e35bd`,
+0 errors, 0 budget violations, 0 unparsed). Result: `results/MANIFEST.md` row
+`w4_agent_arm`; paired comparison in `results/w4_agent_compare.json`.
+
+- **Parity with uniform e06 overall.** Agent 0.3400 vs e06 0.3440 on the same
+  500 questions (delta -0.4 pt, 95% CI -5.0 to +4.0, McNemar p=0.93).
+- **Position is higher, cognition is lower.** Position 0.2778 vs 0.1905
+  (delta +8.7 pt, p=0.08); Cognition 0.4194 vs 0.5000 (delta -8.1 pt,
+  p=0.06). Action 0.2381 vs 0.2778 (p=0.47); Count 0.4274 vs 0.4113 (p=0.87).
+  Neither of the two moves passes p < 0.05.
+- **Cost.** The agent uses 2.9× the input tokens of e06 (8,491 vs 2,928 per
+  question) on the same frame budget (K_q mean 14.83, 8.77 unique frames shown).
+
+**What comes next in W4:**
+
+1. **Harness-equivalence check.** Run uniform-K inside the new agent harness
+   and compare it with e06. It must be within ±2 pts overall and ±3 pts per
+   domain, or the cross-harness comparison is not a result.
+2. **K-sweep.** Run agent-K vs uniform-K at K ∈ {8, 16, 25}, and report the
+   three paired points per domain. This shows whether the agent improves as
+   the frame budget changes.
 
 ---
 
