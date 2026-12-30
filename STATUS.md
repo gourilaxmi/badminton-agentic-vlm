@@ -38,7 +38,7 @@ The full 500-question agent arm ran on FBBench (kernel v4, commit `13e35bd`,
 - **Cost.** The agent uses 2.9× the input tokens of e06 (8,491 vs 2,928 per
   question) on the same frame budget (K_q mean 14.83, 8.77 unique frames shown).
 
-**W4 harness-equivalence check (uniform-K vs e06, 30 Dec 2026, kernel v1, commit `244bac7`):**
+**W4 harness-equivalence check, first run on fresh decoded frames (uniform-K vs e06, 30 Dec 2026, kernel v1, commit `244bac7`):**
 
 Uniform 2 FPS frames capped at K_q (= e06 n_frames) ran through the agent
 harness's scored answer step only on the same 500 questions (500/500 rows,
@@ -55,23 +55,44 @@ harness's scored answer step only on the same 500 questions (500/500 rows,
 | Position | 126 | 0.1667 | 0.1905 | −2.38 | 0.5078 | pass |
 | **Overall** | **500** | **0.3260** | **0.3440** | **−1.80** | **0.1078** | **pass (±2 pt)** |
 
-- **Overall passes; the per-domain gate fails on Count.** The check is not
+- **Overall passes; the per-domain gate fails on Count.** This run is not
   passed as a whole: Count is −4.03 pt, outside ±3 pt. The paired exact test
   is not significant (p=0.125; 6 uniform-only correct vs 1 uniform-K-only).
+  See the frame-cache run below, which passes.
 - **Frames and tokens match e06 exactly.** The gap is not a budget or
   resolution difference; it comes from the harness path (native-fps decode,
   re-encode, resize 720 → 448, explicit timestamps).
 
+**Uniform-K from the e06 frame cache (30 Dec 2026, kernel v2, commit `3158f70`):**
+
+The check repeated on the exact JPEGs e06 saw (committed frame cache
+`gourilakshmi05/finebadminton-frame-cache`, 2 FPS, short side 448), capped at
+K_q = e06 n_frames (500/500 rows, 0 errors, 0 unparsed, 0 budget violations,
+0 frame mismatches; frames and tokens identical to e06). Result:
+`results/MANIFEST.md` row `w4_uniform_cache_arm`; comparison in
+`results/w4_uniform_cache_compare.json`.
+
+| Domain | n | Uniform-K | e06 | Delta (pt) | p | Gate (±3 pt) |
+|---|---|---|---|---|---|---|
+| Action | 126 | 0.2778 | 0.2778 | 0.00 | 1.0000 | pass |
+| Cognition | 124 | 0.5081 | 0.5000 | +0.81 | 1.0000 | pass |
+| Count | 124 | 0.3952 | 0.4113 | −1.61 | 0.5000 | pass |
+| Position | 126 | 0.1905 | 0.1905 | 0.00 | 1.0000 | pass |
+| **Overall** | **500** | **0.3420** | **0.3440** | **−0.20** | **1.0000** | **pass (±2 pt)** |
+
+- **The harness-equivalence check passes.** Overall −0.20 pt (95% CI −1.0 to
+  +0.4); every domain is within 1.61 pt. Only 3 of 500 predictions differ
+  from e06.
+- **The Count gap came from the decode/resize path.** Fresh decoding shifts
+  answers slightly (Count −4.03 pt on the first run); the harness answer step
+  itself is equivalent to e06.
+
 **What comes next in W4:**
 
-1. **Resolve the Count miss on harness equivalence.** Per Gate W4, the
-   comparison across harnesses is not a result until the check passes. Options:
-   re-run the uniform-K arm against the committed e06 frame cache instead of a
-   fresh decode, or agree with the team that a single-domain miss with
-   p=0.125 is acceptable. Do not start task 3 before this is decided.
-2. **K-sweep.** Run agent-K vs uniform-K at K ∈ {8, 16, 25}, and report the
-   three paired points per domain. This shows whether the agent improves as
-   the frame budget changes.
+1. **K-sweep (task 3).** Run agent-K vs uniform-K at K ∈ {8, 16, 25}, and
+   report the three paired points per domain. This shows whether the agent
+   improves as the frame budget changes. Note in any dense-pool arm that the
+   decode path is a measured source of small shifts vs the e06 cache.
 
 ---
 

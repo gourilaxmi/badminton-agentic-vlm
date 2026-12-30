@@ -472,6 +472,36 @@ until this is resolved or the team decides how to treat a single-domain miss.
 Source rows: `w4_uniform_k_arm.jsonl`, `w4_uniform_k_scores.json`,
 `w4_uniform_run.log`, `w4_uniform_compare.json`; MANIFEST row `w4_uniform_k_arm`.
 
+**W4 uniform-K cache result (30 Dec 2026, 16:37–17:13 UTC, kernel v2, commit 3158f70, n=500):**
+Follow-up to the Count miss: the same uniform-K arm ran on the exact JPEGs
+e06 saw (committed frame cache `gourilakshmi05/finebadminton-frame-cache`,
+2 FPS, short side 448), each clip capped at K_q = e06 n_frames. 500/500 rows,
+0 errors, 0 unparsed, 0 budget violations, 0 frame mismatches; mean 14.834
+frames, 2,928.1 input and 2,704.8 visual tokens, identical to e06.
+
+Paired result vs uniform e06 on the same 500 questions:
+
+| Domain | n | Uniform-K (cache) | e06 | Delta (pt) | 95% CI (pt) | b / c | McNemar p | Gate (+-3 pt) |
+|---|---|---|---|---|---|---|---|---|
+| Action | 126 | 0.2778 | 0.2778 | 0.00 | 0.00 to 0.00 | 0 / 0 | 1.0000 | pass |
+| Cognition | 124 | 0.5081 | 0.5000 | +0.81 | 0.00 to +2.42 | 0 / 1 | 1.0000 | pass |
+| Count | 124 | 0.3952 | 0.4113 | -1.61 | -4.03 to 0.00 | 2 / 0 | 0.5000 | pass |
+| Position | 126 | 0.1905 | 0.1905 | 0.00 | 0.00 to 0.00 | 0 / 0 | 1.0000 | pass |
+| **Overall** | **500** | **0.3420** | **0.3440** | **-0.20** | **-1.00 to +0.40** | **2 / 1** | **1.0000** | **pass (+-2 pt)** |
+
+b = uniform right, uniform-K wrong; c = uniform-K right, uniform wrong.
+
+Read: the harness-equivalence check **passes**: overall -0.20 pt, every domain
+within 1.61 pt, and only 3 of 500 predictions differ from e06. The task 2
+gate is met. The earlier Count gap (-4.03 pt, row `w4_uniform_k_arm`) came
+from the fresh decode/resize path (native-fps decode, re-encode at quality 88,
+resize 720 -> 448), not from the harness answer step. For the K-sweep and any
+arm that draws frames from the dense pool, this decode path is a measured
+source of small shifts and must be reported with the arm. Source rows:
+`w4_uniform_cache_arm.jsonl`, `w4_uniform_cache_scores.json`,
+`w4_uniform_cache_run.log`, `w4_uniform_cache_compare.json`; MANIFEST row
+`w4_uniform_cache_arm`.
+
 ### W4 · 29 Dec – 4 Jan — first real comparison, screening scale
 
 | # | Task | Owner | Acceptance |
@@ -483,8 +513,10 @@ Source rows: `w4_uniform_k_arm.jsonl`, `w4_uniform_k_scores.json`,
 **W4 agent arm outcome (29 Dec):** task 1 is done for the agent arm (500/500
 rows, 0 errors). Agent 0.3400 vs uniform e06 0.3440 overall; no overall gain.
 **W4 uniform-K outcome (30 Dec):** task 2 is done (500/500 rows, 0 errors).
-Overall passes (-1.80 pt); Count fails the per-domain gate (-4.03 pt). Task 3
-(K-sweep) is open and blocked by the unresolved Count miss.
+The first run on fresh decoded frames failed the per-domain gate on Count
+(-4.03 pt); the repeat on the committed e06 frame cache passed overall
+(-0.20 pt) and on every domain (largest 1.61 pt). Gate W4's harness check is
+met. Task 3 (K-sweep) is open.
 
 **Gate W4** — the four-arm table exists with CIs, and the harness check
 passed. If the harness check fails, stop: a comparison across harnesses is not

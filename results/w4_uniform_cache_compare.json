@@ -1,0 +1,92 @@
+{
+  "n_matched": 500,
+  "n_agent_rows": 500,
+  "frame_mismatches_K_q_vs_e06": 0,
+  "budget_violations": 0,
+  "unparsed_agent": 0,
+  "unparsed_e06": 0,
+  "errors_agent": 0,
+  "overall": {
+    "n": 500,
+    "agent": 0.342,
+    "uniform": 0.344,
+    "delta_pt": -0.2,
+    "ci95_low_pt": -1.0,
+    "ci95_high_pt": 0.4,
+    "b_uniform_only_correct": 2,
+    "c_agent_only_correct": 1,
+    "mcnemar_exact_p": 1.0
+  },
+  "by_domain": {
+    "action": {
+      "n": 126,
+      "agent": 0.2778,
+      "uniform": 0.2778,
+      "delta_pt": 0.0,
+      "ci95_low_pt": 0.0,
+      "ci95_high_pt": 0.0,
+      "b_uniform_only_correct": 0,
+      "c_agent_only_correct": 0,
+      "mcnemar_exact_p": 1.0
+    },
+    "cognition": {
+      "n": 124,
+      "agent": 0.5081,
+      "uniform": 0.5,
+      "delta_pt": 0.81,
+      "ci95_low_pt": 0.0,
+      "ci95_high_pt": 2.42,
+      "b_uniform_only_correct": 0,
+      "c_agent_only_correct": 1,
+      "mcnemar_exact_p": 1.0
+    },
+    "count": {
+      "n": 124,
+      "agent": 0.3952,
+      "uniform": 0.4113,
+      "delta_pt": -1.61,
+      "ci95_low_pt": -4.03,
+      "ci95_high_pt": 0.0,
+      "b_uniform_only_correct": 2,
+      "c_agent_only_correct": 0,
+      "mcnemar_exact_p": 0.5
+    },
+    "position": {
+      "n": 126,
+      "agent": 0.1905,
+      "uniform": 0.1905,
+      "delta_pt": 0.0,
+      "ci95_low_pt": 0.0,
+      "ci95_high_pt": 0.0,
+      "b_uniform_only_correct": 0,
+      "c_agent_only_correct": 0,
+      "mcnemar_exact_p": 1.0
+    }
+  },
+  "frames": {
+    "K_q_mean": 14.834,
+    "agent_unique_frames_mean": 14.834,
+    "agent_frame_touches_mean": 14.834,
+    "agent_answer_frames_mean": 14.834,
+    "e06_n_frames_mean": 14.834
+  },
+  "tokens": {
+    "agent_input_tokens_mean": 2928.118,
+    "agent_visual_tokens_mean": 2704.8,
+    "e06_input_tokens_mean": 2928.062,
+    "e06_visual_tokens_mean": 2704.8
+  },
+  "rounds": {
+    "mean": 1.0,
+    "histogram": {
+      "1": 500
+    }
+  },
+  "parse": {
+    "json_calls": 0,
+    "parse_failures": 0,
+    "repairs": 0,
+    "parse_failure_rate": 0.0,
+    "unrepaired_failures": 0
+  }
+}
