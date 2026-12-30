@@ -24,6 +24,7 @@ import argparse
 import importlib.util
 import json
 import pathlib
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -114,7 +115,7 @@ def main() -> int:
     for k, (agent_path, uniform_path) in PAIRS.items():
         if not agent_path.exists() or not uniform_path.exists():
             print(f"K={k}: missing input, skipped "
-                  f"({agent_path.name}, {uniform_path.name})")
+                  f"({agent_path.name}, {uniform_path.name})", file=sys.stderr)
             continue
         out["by_K"][str(k)] = one_k(k, agent_path, uniform_path)
     a.out.parent.mkdir(parents=True, exist_ok=True)
