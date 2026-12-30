@@ -7,15 +7,25 @@ on uniformly sampled frames for the same 500-question subset as e06.
 
 The frames mirror the e06 baseline: 2 FPS from the clip's native fps, the
 uniform 25-frame cap applied by `backend.load_frames`, and K_q = e06 n_frames
-frames selected per question (rule 4). Frames are decoded through the same
-`decode_pool` as the W3/W4 agent arm, so the only differences from e06 are the
-harness (decode/resize path, explicit timestamps, answer prompt assembly).
+frames selected per question (rule 4).
+
+Two frame sources:
+  pool   decode from the clip at native fps (same `decode_pool` as the W3/W4
+         agent arm), then pick the uniform 2 FPS frames and cap at K_q.
+  cache  read the committed e06 frame cache (`gourilakshmi05/finebadminton-
+         frame-cache`, 2 FPS, short side 448), the exact JPEGs e06 saw, capped
+         at K_q. Removes the decode/re-encode/resize path, so the only
+         difference from e06 left is the harness answer step itself (prompt
+         assembly, explicit timestamps).
+
 The gate passes when uniform-K matches e06 within +-2 pts overall and +-3 pts
 per domain.
 
 Writes under --out:
-  results/uniform_k_arm.jsonl    one row per question (resumable, appended)
+  results/uniform_k_arm.jsonl         pool rows (resumable, appended)
   results/uniform_k_arm_scores.json
+  results/uniform_k_cache_arm.jsonl   cache rows (resumable, appended)
+  results/uniform_k_cache_arm_scores.json
   run.log
 """
 from __future__ import annotations
@@ -25,6 +35,7 @@ import gc
 import importlib.util
 import json
 import pathlib
+import re
 import shutil
 import sys
 import time
@@ -50,6 +61,7 @@ def _load_w3():
 
 
 W3 = _load_w3()
+_TS_MS = re.compile(r"_(\d+)\.jpe?g$", re.IGNORECASE)
 
 
 def uniform_positions(times: list[float], native_fps: float, k: int) -> list[int]:
@@ -89,6 +101,11 @@ def main() -> int:
                     help="decode/clip cache (kept out of kernel output)")
     ap.add_argument("--e06", type=pathlib.Path, default=None,
                     help="local e06 JSONL for K_q (default: <out>/e06.jsonl or fetch)")
+    ap.add_argument("--frames-source", choices=("pool", "cache"), default="pool",
+                    help="pool = fresh native-fps decode; cache = committed e06 frames")
+    ap.add_argument("--frame-cache", type=pathlib.Path,
+                    default=pathlib.Path("/tmp/frame-cache/frames"),
+                    help="extracted e06 frame cache: <clip_id>/*.jpg (cache mode)")
     ap.add_argument("--limit", type=int, default=None)
     a = ap.parse_args()
     out = a.out
@@ -96,8 +113,12 @@ def main() -> int:
     cache = a.cache_dir
     cache.mkdir(parents=True, exist_ok=True)
     w2.set_logfile(out / "run.log")
-    w2.log(f"stage=uniform_k limit={a.limit} pool_max={W3.POOL_MAX} "
-           f"pool_side={W3.POOL_SHORT_SIDE} answer_side={ANSWER_SHORT_SIDE}")
+    cache_mode = a.frames_source == "cache"
+    tag = "uniform_k_cache" if cache_mode else "uniform_k"
+    w2.log(f"stage={tag} source={a.frames_source} limit={a.limit} "
+           f"pool_max={W3.POOL_MAX} pool_side={W3.POOL_SHORT_SIDE} "
+           f"answer_side={ANSWER_SHORT_SIDE}" +
+           (f" frame_cache={a.frame_cache}" if cache_mode else ""))
 
     bench_dir = w2.download_fbbench(out)
     all_questions = load_questions(bench_dir)
@@ -110,7 +131,7 @@ def main() -> int:
 
     results_dir = out / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
-    arm_path = results_dir / "uniform_k_arm.jsonl"
+    arm_path = results_dir / f"{tag}_arm.jsonl"
 
     existing = w2.latest_by_qid(arm_path)
     done = {qid for qid, row in existing.items() if not row.get("error")}
@@ -138,6 +159,7 @@ def main() -> int:
             clip_tmp = cache / "clips" / q.clip_id
             clip_dir = cache / "dense" / q.clip_id
             row: dict = {
+                "frames_source": a.frames_source,
                 "qid": q.qid, "clip_id": q.clip_id, "domain": q.domain,
                 "subtask": q.subtask, "gold": q.answer, "pred": None,
                 "seconds": None, "K_q": None, "unique_frames": None,
@@ -148,22 +170,44 @@ def main() -> int:
                 "budget_violation": False, "error": None,
             }
             try:
-                local = hf_hub_download(
-                    w2.BENCH_REPO,
-                    filename=f"hf_video_clips_qa/{q.clip_id}.mp4",
-                    repo_type="dataset",
-                    revision=w2.BENCH_REV,
-                    local_dir=str(clip_tmp),
-                )
-                paths, times, native_fps, duration = W3.decode_pool(
-                    pathlib.Path(local), clip_dir)
-                K = kq_map.get(q.clip_id)
-                if K is None:
-                    K = max(1, min(25, int(round(duration * 2.0))))
-                K = max(1, min(int(K), len(paths)))
-                pos = uniform_positions(times, native_fps, K)
-                frames = [paths[i] for i in pos]
-                ts = [times[i] for i in pos]
+                if cache_mode:
+                    # E06 frame cache: already 2 FPS, short side 448, in order.
+                    # Cap at K_q the same way backend.load_frames does (uniform
+                    # pick), so the frame set equals what e06 saw.
+                    cdir = a.frame_cache / q.clip_id
+                    paths = [str(p) for p in sorted(cdir.glob("*.jpg"))]
+                    if not paths:
+                        raise FileNotFoundError(f"no cached frames in {cdir}")
+                    times = [int(m.group(1)) / 1000.0 if (m := _TS_MS.search(p)) else 0.0
+                             for p in paths]
+                    K = kq_map.get(q.clip_id)
+                    if K is None:
+                        K = len(paths)
+                    K = max(1, min(int(K), len(paths)))
+                    if len(paths) > K:
+                        step = len(paths) / K
+                        idx = [int(i * step) for i in range(K)]
+                    else:
+                        idx = list(range(len(paths)))
+                    frames = [paths[i] for i in idx]
+                    ts = [times[i] for i in idx]
+                else:
+                    local = hf_hub_download(
+                        w2.BENCH_REPO,
+                        filename=f"hf_video_clips_qa/{q.clip_id}.mp4",
+                        repo_type="dataset",
+                        revision=w2.BENCH_REV,
+                        local_dir=str(clip_tmp),
+                    )
+                    paths, times, native_fps, duration = W3.decode_pool(
+                        pathlib.Path(local), clip_dir)
+                    K = kq_map.get(q.clip_id)
+                    if K is None:
+                        K = max(1, min(25, int(round(duration * 2.0))))
+                    K = max(1, min(int(K), len(paths)))
+                    pos = uniform_positions(times, native_fps, K)
+                    frames = [paths[i] for i in pos]
+                    ts = [times[i] for i in pos]
                 letters = "".join(chr(ord("A") + i) for i in range(q.n_options))
                 prompt = answer_prompt(q.question, q.options, [])
                 ans = backend.generate(
@@ -231,8 +275,8 @@ def main() -> int:
         w2.log(f"  {d}: n={m['n']} acc={m['accuracy']:.4f}")
     w2.log(f"  overall: n={sc['n']} acc={sc['overall']:.4f} unparsed={sc['unparsed']}")
     w2.log(f"summary: {json.dumps(sc['summary'])}")
-    (results_dir / "uniform_k_arm_scores.json").write_text(json.dumps(sc, indent=2))
-    w2.log("stage uniform_k done")
+    (results_dir / f"{tag}_arm_scores.json").write_text(json.dumps(sc, indent=2))
+    w2.log(f"stage {tag} done")
     return 0
 
 
