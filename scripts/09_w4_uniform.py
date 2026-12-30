@@ -106,6 +106,8 @@ def main() -> int:
                     default=pathlib.Path("/tmp/frame-cache/frames"),
                     help="extracted e06 frame cache: <clip_id>/*.jpg (cache mode)")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--k", type=int, default=None,
+                    help="K-sweep cap: per-question budget = min(K, e06 n_frames)")
     a = ap.parse_args()
     out = a.out
     out.mkdir(parents=True, exist_ok=True)
@@ -114,7 +116,9 @@ def main() -> int:
     w2.set_logfile(out / "run.log")
     cache_mode = a.frames_source == "cache"
     tag = "uniform_k_cache" if cache_mode else "uniform_k"
-    w2.log(f"stage={tag} source={a.frames_source} limit={a.limit} "
+    if a.k is not None:
+        tag = f"{tag}_k{a.k}"
+    w2.log(f"stage={tag} source={a.frames_source} limit={a.limit} k={a.k} "
            f"pool_max={W3.POOL_MAX} pool_side={W3.POOL_SHORT_SIDE} "
            f"answer_side={ANSWER_SHORT_SIDE}" +
            (f" frame_cache={a.frame_cache}" if cache_mode else ""))
@@ -159,6 +163,7 @@ def main() -> int:
             clip_dir = cache / "dense" / q.clip_id
             row: dict = {
                 "frames_source": a.frames_source,
+                "k_cap": a.k,
                 "qid": q.qid, "clip_id": q.clip_id, "domain": q.domain,
                 "subtask": q.subtask, "gold": q.answer, "pred": None,
                 "seconds": None, "K_q": None, "unique_frames": None,
@@ -182,6 +187,8 @@ def main() -> int:
                     K = kq_map.get(q.clip_id)
                     if K is None:
                         K = min(25, len(paths))   # same cap as the e06 baseline
+                    if a.k is not None:
+                        K = min(int(K), a.k)   # equal budget with agent-K at K
                     K = max(1, min(int(K), len(paths)))
                     # uniform pick identical to backend.load_frames
                     step = len(paths) / K
@@ -201,6 +208,8 @@ def main() -> int:
                     K = kq_map.get(q.clip_id)
                     if K is None:
                         K = max(1, min(25, int(round(duration * 2.0))))
+                    if a.k is not None:
+                        K = min(int(K), a.k)
                     K = max(1, min(int(K), len(paths)))
                     pos = uniform_positions(times, native_fps, K)
                     frames = [paths[i] for i in pos]

@@ -1,0 +1,17 @@
+{
+  "id": "amalvpratish/finebadminton-w4-ksweep-agent-k16",
+  "title": "FineBadminton w4-ksweep-agent-k16",
+  "code_file": "ksweep_agent_k16.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "amalvpratish/bavlm-src"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
