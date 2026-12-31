@@ -87,12 +87,33 @@ K_q = e06 n_frames (500/500 rows, 0 errors, 0 unparsed, 0 budget violations,
   answers slightly (Count −4.03 pt on the first run); the harness answer step
   itself is equivalent to e06.
 
+**W4 task 3 K-sweep, first two paired points (31 Dec 2026):**
+
+Per-question budget at sweep point K: K_q(K) = min(K, e06 n_frames). Uniform-K
+runs from the committed e06 frame cache; agent-K runs on the dense native-fps
+decode pool (same code as the W4 agent arm; the decode path is a measured
+source of small shifts vs the e06 cache). K = 8 and K = 16 arms: kernel
+`finebadminton-w4-ksweep-uniform`; agent K = 8: kernel
+`finebadminton-w4-ksweep-agent-k8`; all 500/500 rows, 0 errors, 0 budget
+violations, 0 frame mismatches. K = 25 reuses `w4_agent_arm` and
+`w4_uniform_cache_arm`. Report: `results/w4_ksweep_compare.json`.
+
+| K | K_q mean | Uniform-K | Agent-K | Delta (pt) | p |
+|---|---|---|---|---|---|
+| 8 | 7.73 | 0.3080 | 0.3360 | +2.80 | 0.2504 |
+| 25 | 14.83 | 0.3420 | 0.3400 | −0.20 | 1.0000 |
+
+K = 8 frames: agent 4.77 unique (8.93 touches) of 7.73 K_q; uniform 7.73.
+Tokens: agent 6,399 input / 3,725 visual vs uniform 1,556 / 1,365. By domain
+uniform vs agent at K = 8: action 0.2460 / 0.2381, cognition 0.4758 / 0.4274,
+count 0.3306 / 0.3871, position 0.1825 / 0.2937 (p=0.0243).
+**Open:** the K = 16 uniform arm is done (0.3280); the K = 16 agent arm is
+running on Kaggle, so the third paired point is not reported yet.
+
 **What comes next in W4:**
 
-1. **K-sweep (task 3).** Run agent-K vs uniform-K at K ∈ {8, 16, 25}, and
-   report the three paired points per domain. This shows whether the agent
-   improves as the frame budget changes. Note in any dense-pool arm that the
-   decode path is a measured source of small shifts vs the e06 cache.
+1. **K-sweep (task 3).** Finish the K = 16 agent arm, then report all three
+   paired points per domain from `results/w4_ksweep_compare.json`.
 
 ---
 

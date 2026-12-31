@@ -1,0 +1,40 @@
+{
+  "n": 500,
+  "overall": 0.328,
+  "unparsed": 0,
+  "by_domain": {
+    "action": {
+      "n": 126,
+      "accuracy": 0.2698,
+      "sec_per_q": 3.515
+    },
+    "cognition": {
+      "n": 124,
+      "accuracy": 0.4919,
+      "sec_per_q": 3.627
+    },
+    "count": {
+      "n": 124,
+      "accuracy": 0.3629,
+      "sec_per_q": 3.921
+    },
+    "position": {
+      "n": 126,
+      "accuracy": 0.1905,
+      "sec_per_q": 2.624
+    }
+  },
+  "summary": {
+    "frames": {
+      "K_q_mean": 12.252,
+      "shown_mean": 12.252
+    },
+    "tokens": {
+      "input_tokens_mean": 2410.22,
+      "visual_tokens_mean": 2199.4
+    },
+    "errors": 0,
+    "budget_violations": 0,
+    "frame_count_mismatches": 0
+  }
+}
