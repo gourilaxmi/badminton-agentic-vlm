@@ -85,6 +85,90 @@
         "uniform_visual_tokens_mean": 1365.0
       }
     },
+    "16": {
+      "K": 16,
+      "n_matched": 500,
+      "n_agent_rows": 500,
+      "n_uniform_rows": 500,
+      "budget_mismatches_agent_vs_uniform": 0,
+      "agent_budget_violations": 0,
+      "uniform_frame_count_mismatches": 0,
+      "errors_agent": 0,
+      "errors_uniform": 0,
+      "unparsed_agent": 0,
+      "unparsed_uniform": 0,
+      "K_cap_binding": 205,
+      "overall": {
+        "n": 500,
+        "agent": 0.342,
+        "uniform": 0.328,
+        "delta_pt": 1.4,
+        "ci95_low_pt": -3.2,
+        "ci95_high_pt": 5.8,
+        "b_uniform_only_correct": 62,
+        "c_agent_only_correct": 69,
+        "mcnemar_exact_p": 0.6003
+      },
+      "by_domain": {
+        "action": {
+          "n": 126,
+          "agent": 0.246,
+          "uniform": 0.2698,
+          "delta_pt": -2.38,
+          "ci95_low_pt": -10.34,
+          "ci95_high_pt": 5.56,
+          "b_uniform_only_correct": 16,
+          "c_agent_only_correct": 13,
+          "mcnemar_exact_p": 0.7111
+        },
+        "cognition": {
+          "n": 124,
+          "agent": 0.4355,
+          "uniform": 0.4919,
+          "delta_pt": -5.65,
+          "ci95_low_pt": -12.9,
+          "ci95_high_pt": 2.42,
+          "b_uniform_only_correct": 16,
+          "c_agent_only_correct": 9,
+          "mcnemar_exact_p": 0.2295
+        },
+        "count": {
+          "n": 124,
+          "agent": 0.4113,
+          "uniform": 0.3629,
+          "delta_pt": 4.84,
+          "ci95_low_pt": -4.86,
+          "ci95_high_pt": 15.32,
+          "b_uniform_only_correct": 19,
+          "c_agent_only_correct": 25,
+          "mcnemar_exact_p": 0.4514
+        },
+        "position": {
+          "n": 126,
+          "agent": 0.2778,
+          "uniform": 0.1905,
+          "delta_pt": 8.73,
+          "ci95_low_pt": 0.0,
+          "ci95_high_pt": 18.25,
+          "b_uniform_only_correct": 11,
+          "c_agent_only_correct": 22,
+          "mcnemar_exact_p": 0.0801
+        }
+      },
+      "frames": {
+        "K_q_mean": 12.252,
+        "agent_unique_frames_mean": 6.502,
+        "agent_frame_touches_mean": 11.732,
+        "agent_answer_frames_mean": 6.502,
+        "uniform_n_frames_mean": 12.252
+      },
+      "tokens": {
+        "agent_input_tokens_mean": 7805.322,
+        "agent_visual_tokens_mean": 5111.442,
+        "uniform_input_tokens_mean": 2410.22,
+        "uniform_visual_tokens_mean": 2199.4
+      }
+    },
     "25": {
       "K": 25,
       "n_matched": 500,

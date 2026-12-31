@@ -516,7 +516,19 @@ rows, 0 errors). Agent 0.3400 vs uniform e06 0.3440 overall; no overall gain.
 The first run on fresh decoded frames failed the per-domain gate on Count
 (-4.03 pt); the repeat on the committed e06 frame cache passed overall
 (-0.20 pt) and on every domain (largest 1.61 pt). Gate W4's harness check is
-met. Task 3 (K-sweep) is open.
+met. **W4 K-sweep outcome (31 Dec):** task 3 is done (500/500 rows per arm,
+0 errors, 0 budget violations, 0 frame mismatches at K = 8, 16, 25). Overall
+uniform vs agent: K = 8 0.3080 vs 0.3360 (+2.80 pt, p = 0.2504), K = 16
+0.3280 vs 0.3420 (+1.40 pt, p = 0.6003), K = 25 0.3420 vs 0.3400 (−0.20 pt,
+p = 1.0000). Per domain (uniform / agent): position is higher for the agent
+at all three K (K = 8: 0.1825 / 0.2937, p = 0.0243; K = 16: 0.1905 / 0.2778,
+p = 0.0801; K = 25: 0.1905 / 0.2778, p = 0.0801); cognition is lower at all
+three K (K = 8: 0.4758 / 0.4274, p = 0.3075; K = 16: 0.4919 / 0.4355,
+p = 0.2295; K = 25: 0.5081 / 0.4194, p = 0.0433); action and count deltas are
+small and not significant. The agent uses fewer unique frames than uniform at
+every K but more input and visual tokens. Source: `w4_ksweep_compare.json`,
+MANIFEST rows `w4_ksweep_uniform_k8`, `w4_ksweep_uniform_k16`,
+`w4_ksweep_agent_k8`, `w4_ksweep_agent_k16`.
 
 **Gate W4** — the four-arm table exists with CIs, and the harness check
 passed. If the harness check fails, stop: a comparison across harnesses is not

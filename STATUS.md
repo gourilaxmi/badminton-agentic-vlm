@@ -87,33 +87,46 @@ K_q = e06 n_frames (500/500 rows, 0 errors, 0 unparsed, 0 budget violations,
   answers slightly (Count −4.03 pt on the first run); the harness answer step
   itself is equivalent to e06.
 
-**W4 task 3 K-sweep, first two paired points (31 Dec 2026):**
+**W4 task 3 K-sweep, all three paired points (31 Dec 2026):**
 
 Per-question budget at sweep point K: K_q(K) = min(K, e06 n_frames). Uniform-K
 runs from the committed e06 frame cache; agent-K runs on the dense native-fps
 decode pool (same code as the W4 agent arm; the decode path is a measured
 source of small shifts vs the e06 cache). K = 8 and K = 16 arms: kernel
 `finebadminton-w4-ksweep-uniform`; agent K = 8: kernel
-`finebadminton-w4-ksweep-agent-k8`; all 500/500 rows, 0 errors, 0 budget
+`finebadminton-w4-ksweep-agent-k8`; agent K = 16: kernel
+`finebadminton-w4-ksweep-agent-k16`; all 500/500 rows, 0 errors, 0 budget
 violations, 0 frame mismatches. K = 25 reuses `w4_agent_arm` and
 `w4_uniform_cache_arm`. Report: `results/w4_ksweep_compare.json`.
 
 | K | K_q mean | Uniform-K | Agent-K | Delta (pt) | p |
 |---|---|---|---|---|---|
 | 8 | 7.73 | 0.3080 | 0.3360 | +2.80 | 0.2504 |
+| 16 | 12.25 | 0.3280 | 0.3420 | +1.40 | 0.6003 |
 | 25 | 14.83 | 0.3420 | 0.3400 | −0.20 | 1.0000 |
 
-K = 8 frames: agent 4.77 unique (8.93 touches) of 7.73 K_q; uniform 7.73.
-Tokens: agent 6,399 input / 3,725 visual vs uniform 1,556 / 1,365. By domain
-uniform vs agent at K = 8: action 0.2460 / 0.2381, cognition 0.4758 / 0.4274,
-count 0.3306 / 0.3871, position 0.1825 / 0.2937 (p=0.0243).
-**Open:** the K = 16 uniform arm is done (0.3280); the K = 16 agent arm is
-running on Kaggle, so the third paired point is not reported yet.
+By domain, uniform / agent (delta pt, p):
 
-**What comes next in W4:**
+| K | Action | Cognition | Count | Position |
+|---|---|---|---|---|
+| 8 | 0.2460 / 0.2381 (−0.79, 1.0000) | 0.4758 / 0.4274 (−4.84, 0.3075) | 0.3306 / 0.3871 (+5.65, 0.3604) | 0.1825 / 0.2937 (+11.11, 0.0243) |
+| 16 | 0.2698 / 0.2460 (−2.38, 0.7111) | 0.4919 / 0.4355 (−5.65, 0.2295) | 0.3629 / 0.4113 (+4.84, 0.4514) | 0.1905 / 0.2778 (+8.73, 0.0801) |
+| 25 | 0.2778 / 0.2381 (−3.97, 0.4731) | 0.5081 / 0.4194 (−8.87, 0.0433) | 0.3952 / 0.4274 (+3.23, 0.6076) | 0.1905 / 0.2778 (+8.73, 0.0801) |
 
-1. **K-sweep (task 3).** Finish the K = 16 agent arm, then report all three
-   paired points per domain from `results/w4_ksweep_compare.json`.
+Frames and tokens (mean): K = 8 agent 4.77 unique (8.93 touches) of 7.73 K_q,
+6,399 input / 3,725 visual tokens vs uniform 7.73 frames, 1,556 / 1,365.
+K = 16 agent 6.50 unique (11.73 touches) of 12.25 K_q, 7,805 / 5,111 vs
+uniform 12.25 frames, 2,410 / 2,199. K = 25 agent 8.77 unique (14.13 touches)
+of 14.83 K_q, 8,491 / 5,788 vs uniform 14.83 frames, 2,928 / 2,705.
+Overall delta is small at every K (not significant). Position is higher for the
+agent at every K (p = 0.0243 at K = 8); cognition is lower at every K
+(significant at K = 25, p = 0.0433). The agent uses fewer unique frames but
+more input and visual tokens than uniform at every K.
+
+**What comes next in W5:**
+
+1. **K-sweep is done (task 3).** Use the three points per domain from
+   `results/w4_ksweep_compare.json` in the Review 3 write-up.
 
 ---
 
