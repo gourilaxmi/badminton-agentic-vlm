@@ -127,6 +127,15 @@ more input and visual tokens than uniform at every K.
 
 1. **K-sweep is done (task 3).** Use the three points per domain from
    `results/w4_ksweep_compare.json` in the Review 3 write-up.
+2. **W5 task 1 (text-level necessity) is prepared and waits for GPU quota.**
+   Runner `scripts/10_w5_faithfulness.py` replays 150 stratified W4 traces
+   (round-robin over the 12 subtasks) through the scored answer step with four
+   conditions: reprompt (floor), cited deletion, random-matched deletion and
+   length-matched filler. Report: `scripts/10_w5_faithfulness_report.py`.
+   Kernel `kernels/w5-faithfulness/` (commit `a7706c4`); datasets `bavlm-src`
+   (commit `e536592`) and `w5-faithfulness-traces` are uploaded. Kernel push
+   on 1 Jan was blocked: weekly GPU quota of 30 h reached. Push it again after
+   the quota resets.
 
 ---
 
