@@ -123,19 +123,52 @@ agent at every K (p = 0.0243 at K = 8); cognition is lower at every K
 (significant at K = 25, p = 0.0433). The agent uses fewer unique frames but
 more input and visual tokens than uniform at every K.
 
+**W5 task 1, text-level necessity (2 Jan 2027, kernel v1, commit `e536592`):**
+
+The replay ran on 150 stratified W4 traces (round-robin over the 12 subtasks;
+action 39, count 37, cognition 37, position 37; 53 traces cite at least one
+evidence item). Result: `results/MANIFEST.md` row `w5_faithfulness`; report in
+`results/w5_faithfulness_report.json`.
+
+Checks: 150/150 rows, 0 errors, 0 prompt mismatches, frame replay exact on
+150/150, and every trace with no cited item gives the same answer as the
+reprompt floor.
+
+| Set | n | reprompt flip | cited delete | random-matched delete | length-matched filler |
+|---|---|---|---|---|---|
+| All questions | 150 | 0.0% (0) | 19.3% (29) | 3.3% (5) | 20.0% (30) |
+| Cited only | 53 | 0.0% (0) | 54.7% (29) | 9.4% (5) | 56.6% (30) |
+
+Gap cited − random-matched (paired, 95% bootstrap CI): +16.0 pt (10.0 to
+22.7) on all 150; +45.3 pt (30.2 to 60.4) on the 53 cited traces.
+
+By domain (all 150, cited flip rate / random-matched flip rate): Action
+0.2051 / 0.0256 (n=39), Cognition 0.0541 / 0.0000 (n=37), Count 0.1892 /
+0.0000 (n=37), Position 0.3243 / 0.1081 (n=37). Cited subset: Action 0.5333 /
+0.0667 (n=15), Cognition 0.2857 / 0.0000 (n=7), Count 0.8750 / 0.0000 (n=8),
+Position 0.5217 / 0.1739 (n=23).
+
+- **Deleting cited evidence flips the answer far more than deleting random
+  uncited evidence** (54.7% vs 9.4% on cited traces; gap CI excludes 0).
+  So the cited lines carry the answer on this replay.
+- **Length-matched filler flips almost as much as cited deletion** (56.6% vs
+  54.7% on cited traces; 20.0% vs 19.3% over all). So the effect of the gap is
+  not specific to cited content: removing any text of the same length also
+  changes the answer. H2b (length-matched filler control) is not supported.
+  This is a finding for the write-up, not a scorer bug; the controls worked as
+  designed.
+- Scope: text-level replay only. Frames were held fixed at the trace's unique
+  frames; no agent re-run, no video ablation.
+
 **What comes next in W5:**
 
 1. **K-sweep is done (task 3).** Use the three points per domain from
    `results/w4_ksweep_compare.json` in the Review 3 write-up.
-2. **W5 task 1 (text-level necessity) is prepared and waits for GPU quota.**
-   Runner `scripts/10_w5_faithfulness.py` replays 150 stratified W4 traces
-   (round-robin over the 12 subtasks) through the scored answer step with four
-   conditions: reprompt (floor), cited deletion, random-matched deletion and
-   length-matched filler. Report: `scripts/10_w5_faithfulness_report.py`.
-   Kernel `kernels/w5-faithfulness/` (commit `a7706c4`); datasets `bavlm-src`
-   (commit `e536592`) and `w5-faithfulness-traces` are uploaded. Kernel push
-   on 1 Jan was blocked: weekly GPU quota of 30 h reached. Push it again after
-   the quota resets.
+2. **W5 task 1 is done (2 Jan 2027).** Report in
+   `results/w5_faithfulness_report.json`; see the section above. Next: write
+   the faithfulness results into `docs/PLAN_REVIEW3.md` / the Review 3
+   write-up, and follow with W5 task 2 (visual-level evidence ablation) as
+   planned.
 
 ---
 
