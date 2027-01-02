@@ -23,6 +23,47 @@ One row per reported run. A number without a row here does not go in the report.
 | 2026-12-26 | w2_gold_upper_bound (selection-level, descope ladder; 20K-only, cannot run on FBBench) | n/a (gold hits) | hit-centric (gold anchors, same allocate rule) vs uniform | K_q = min(25, round(duration_s*2), n15) per rally, mean 16.8 | 20K val (5 matches, 168 rallies) | 1948967 | hit_coverage_gold.json (scripts/08_w2_gold.py; gold anchors 0.9959 vs uniform 0.9645 against contact starts, 0.9959 vs 0.9526 against midpoints; paired +3.15 pt, 95% CI +1.71 to +4.65; higher on 23 rallies, lower on 0, equal on 145) |
 | 2026-12-28 07:54 UTC | w3_agent_smoke (W3 acceptance check, plumbing only, n=20, not a comparison result) | Qwen/Qwen3-VL-8B-Instruct | agent loop: planner/observer/reflector, one JSON repair retry, K_q unique frame cap (= e06 n_frames), scored answer | 7.85 avg unique of 12.85 avg K_q | FBBench n=20 (first 20 of the 500 subset) | 49116b1 | w3_smoke_agent_arm.jsonl, w3_smoke_agent_traces.jsonl, w3_smoke_agent_arm_scores.json, w3_smoke_run.log, w3_smoke_compare.json |
 | 2026-12-28 19:44 UTC | w3_agent_arm_pilot (screening pilot, n=100, first 100 of the 500 subset; full 500 arm is W4) | Qwen/Qwen3-VL-8B-Instruct | agent loop: planner/observer/reflector, one JSON repair retry, K_q unique frame cap (= e06 n_frames), scored answer | 8.68 avg unique of 15.23 avg K_q | FBBench n=100 (action 27, count 25, cognition 24, position 24) | 49116b1 + 41acdb0 | w3_pilot_agent_arm.jsonl, w3_pilot_agent_traces.jsonl, w3_pilot_agent_arm_scores.json, w3_pilot_run.log, w3_pilot_compare.json (overall 0.3700 vs e06 0.3100; action 0.2593, cognition 0.3750, count 0.4400, position 0.4167) |
+| 2026-12-30 17:13 UTC | w4_uniform_cache_arm (W4 task 2 follow-up, kernel v2: uniform-K from the committed e06 frame cache, LIMIT=None) | Qwen/Qwen3-VL-8B-Instruct | e06 frame cache (2 FPS, short side 448), cap K_q (= e06 n_frames), agent harness answer path | 14.83 avg (every question at K_q) | FBBench n=500 (action 126, count 124, cognition 124, position 126) | 3158f70 | w4_uniform_cache_arm.jsonl, w4_uniform_cache_scores.json, w4_uniform_cache_run.log, w4_uniform_cache_compare.json (overall 0.3420 vs e06 0.3440, delta -0.20 pt; action 0.2778, cognition 0.5081, count 0.3952, position 0.1905; gate PASSES overall and all four domains) |
+| 2026-12-30 06:20 UTC | w4_uniform_k_arm (W4 task 2 harness-equivalence check, kernel v1, LIMIT=None) | Qwen/Qwen3-VL-8B-Instruct | uniform 2 FPS frames, cap K_q (= e06 n_frames), short side 448, agent harness answer path | 14.83 avg (every question at K_q) | FBBench n=500 (action 126, count 124, cognition 124, position 126) | 244bac7 | w4_uniform_k_arm.jsonl, w4_uniform_k_scores.json, w4_uniform_run.log, w4_uniform_compare.json (overall 0.3260 vs e06 0.3440, delta -1.80 pt; action 0.2540, cognition 0.5161, count 0.3710, position 0.1667; gate: overall passes, per-domain FAILS on count, -4.03 pt) |
+| 2026-12-29 19:14 UTC | w4_agent_arm (full 500-question W4 agent arm, kernel v4, LIMIT=None) | Qwen/Qwen3-VL-8B-Instruct | agent loop: planner/observer/reflector, one JSON repair retry, K_q unique frame cap (= e06 n_frames), scored answer | 8.77 avg unique of 14.83 avg K_q | FBBench n=500 (action 126, count 124, cognition 124, position 126) | 13e35bd | w4_agent_arm.jsonl, w4_agent_traces.jsonl, w4_agent_arm_scores.json, w4_run.log, w4_agent_compare.json (overall 0.3400 vs e06 0.3440; action 0.2381, cognition 0.4194, count 0.4274, position 0.2778) |
+| 2026-12-30 21:18 UTC | w4_ksweep_uniform_k16 (W4 task 3 K-sweep, K=16, kernel finebadminton-w4-ksweep-uniform, LIMIT=None) | Qwen/Qwen3-VL-8B-Instruct | e06 frame cache (2 FPS, short side 448), cap K_q = min(16, e06 n_frames), agent harness answer path | 12.25 avg (every question at K_q) | FBBench n=500 (action 126, count 124, cognition 124, position 126) | 89565f2 | w4_ksweep_uniform_k16.jsonl, w4_ksweep_uniform_k16_scores.json, w4_ksweep_uniform_run.log, w4_ksweep_compare.json (overall 0.3280; action 0.2698, cognition 0.4919, count 0.3629, position 0.1905; 0 errors, 0 frame mismatches) |
+| 2026-12-30 20:48 UTC | w4_ksweep_uniform_k8 (W4 task 3 K-sweep, K=8, kernel finebadminton-w4-ksweep-uniform, LIMIT=None) | Qwen/Qwen3-VL-8B-Instruct | e06 frame cache (2 FPS, short side 448), cap K_q = min(8, e06 n_frames), agent harness answer path | 7.73 avg (every question at K_q) | FBBench n=500 (action 126, count 124, cognition 124, position 126) | 89565f2 | w4_ksweep_uniform_k8.jsonl, w4_ksweep_uniform_k8_scores.json, w4_ksweep_uniform_run.log, w4_ksweep_compare.json (overall 0.3080; action 0.2460, cognition 0.4758, count 0.3306, position 0.1825; 0 errors, 0 frame mismatches) |
+| 2026-12-31 06:12 UTC | w4_ksweep_agent_k8 (W4 task 3 K-sweep, K=8, kernel finebadminton-w4-ksweep-agent-k8, LIMIT=None) | Qwen/Qwen3-VL-8B-Instruct | agent loop: planner/observer/reflector, one JSON repair retry, K_q unique frame cap = min(8, e06 n_frames), scored answer | 4.77 avg unique of 7.73 avg K_q (8.93 frame touches) | FBBench n=500 (action 126, count 124, cognition 124, position 126) | 89565f2 | w4_ksweep_agent_k8.jsonl, w4_ksweep_agent_k8_traces.jsonl, w4_ksweep_agent_k8_scores.json, w4_ksweep_agent_k8_run.log, w4_ksweep_compare.json (overall 0.3360; action 0.2381, cognition 0.4274, count 0.3871, position 0.2937; 0 errors, 0 budget violations) |
+| 2026-12-31 17:31 UTC | w4_ksweep_agent_k16 (W4 task 3 K-sweep, K=16, kernel finebadminton-w4-ksweep-agent-k16, LIMIT=None) | Qwen/Qwen3-VL-8B-Instruct | agent loop: planner/observer/reflector, one JSON repair retry, K_q unique frame cap = min(16, e06 n_frames), scored answer | 6.50 avg unique of 12.25 avg K_q (11.73 frame touches) | FBBench n=500 (action 126, count 124, cognition 124, position 126) | 89565f2 | w4_ksweep_agent_k16.jsonl, w4_ksweep_agent_k16_traces.jsonl, w4_ksweep_agent_k16_scores.json, w4_ksweep_agent_k16_run.log, w4_ksweep_compare.json (overall 0.3420; action 0.2460, cognition 0.4355, count 0.4113, position 0.2778; 0 errors, 0 budget violations, 0 unparsed; input 7,805 / visual 5,111 tokens; rounds mean 2.658; 10 parse failures of 3,987 JSON calls, 4 unrepaired) |
+| 2027-01-02 08:16–08:55 UTC | w5_faithfulness (W5 task 1, text-level necessity replay on 150 stratified W4 traces, kernel v1 finebadminton-w5-faithfulness) | Qwen/Qwen3-VL-8B-Instruct | replay of scored answer step with trace evidence lines and unique frames; conditions reprompt (floor), cited deletion, random-matched deletion, length-matched filler | exact frame replay 150/150 (0 errors, 0 prompt mismatches) | FBBench n=150 (action 39, count 37, cognition 37, position 37; 53 with cited items) | e536592 | w5_faithfulness_rows.jsonl, w5_faithfulness_summary.json, w5_faithfulness_report.json, w5_faithfulness_run.log (all 150: flip rate reprompt 0.00, cited 0.1933 (29), random_matched 0.0333 (5), filler 0.2000 (30); cited subset n=53: reprompt 0.00, cited 0.5472 (29), random_matched 0.0943 (5), filler 0.5660 (30); gap cited − random: all +16.00 pt (95% CI 10.00 to 22.67), cited subset +45.28 pt (95% CI 30.19 to 60.38); by domain (all, cited / random): action 0.2051 / 0.0256, cognition 0.0541 / 0.0000, count 0.1892 / 0.0000, position 0.3243 / 0.1081) |
+
+**2026-12-31 W4 task 3 K-sweep protocol note (all three paired points):**
+Sweep point K fixes the per-question frame budget at K_q(K) = min(K, e06 n_frames):
+the e06 count is the uniform baseline's own frame count; on short clips with
+fewer than K uniform 2 FPS frames both arms get that count (rule 4 equal frame
+budget). Uniform-K at K = 8, 16 runs from the committed e06 frame cache (same
+harness path as `w4_uniform_cache_arm`, `--frames-source cache --k K`).
+Agent-K at K = 8, 16 runs on the dense native-fps decode pool (same code as
+`w4_agent_arm`, `--k K`). The K = 25 point reuses `w4_agent_arm.jsonl` and
+`w4_uniform_cache_arm.jsonl` (at K = 25, K_q(K) = e06 n_frames). K_q means:
+K = 8: 7.73 (K_q = 8 on 440 of 500 questions, 60 clips are shorter), K = 16:
+12.25 (K_q = 16 on 205 of 500), K = 25: 14.83 (K_q = e06 n_frames on all).
+Paired report: `scripts/09_w4_ksweep_report.py` -> `w4_ksweep_compare.json`;
+paired by qid, McNemar exact, bootstrap 95% CI. For K = 8: uniform 0.3080 vs
+agent 0.3360 (delta +2.80 pt, 95% CI -1.8 to +7.4, b_u=57, c_a=71, p=0.2504);
+per domain: action 0.2460 vs 0.2381 (-0.79 pt, p=1.0000), cognition 0.4758 vs
+0.4274 (-4.84 pt, p=0.3075), count 0.3306 vs 0.3871 (+5.65 pt, p=0.3604),
+position 0.1825 vs 0.2937 (+11.11 pt, p=0.0243). K = 8 tokens (mean): agent
+6,399 input / 3,725 visual vs uniform 1,556 input / 1,365 visual. For K = 16:
+uniform 0.3280 vs agent 0.3420 (delta +1.40 pt, 95% CI -3.2 to +5.8,
+b_u=62, c_a=69, p=0.6003); per domain: action 0.2698 vs 0.2460 (-2.38 pt,
+p=0.7111), cognition 0.4919 vs 0.4355 (-5.65 pt, p=0.2295), count 0.3629 vs
+0.4113 (+4.84 pt, p=0.4514), position 0.1905 vs 0.2778 (+8.73 pt, p=0.0801).
+K = 16 frames: agent 6.50 unique (11.73 touches) of 12.25 K_q; uniform 12.25.
+Tokens: agent 7,805 input / 5,111 visual vs uniform 2,410 / 2,199. For K = 25:
+uniform 0.3420 vs agent 0.3400 (delta -0.20 pt, 95% CI -4.6 to +4.2,
+b_u=62, c_a=61, p=1.0000); per domain: action 0.2778 vs 0.2381 (-3.97 pt,
+p=0.4731), cognition 0.5081 vs 0.4194 (-8.87 pt, p=0.0433), count 0.3952 vs
+0.4274 (+3.23 pt, p=0.6076), position 0.1905 vs 0.2778 (+8.73 pt, p=0.0801).
+K = 25 frames: agent 8.77 unique (14.13 touches) of 14.83 K_q; uniform 14.83.
+Tokens: agent 8,491 input / 5,788 visual vs uniform 2,928 / 2,705. At every K:
+500 matched rows, 0 budget mismatches, 0 agent budget violations, 0 uniform
+frame mismatches, 0 errors, 0 unparsed.
 
 **2026-12-26 W2 gate B1 accuracy note (500 FBBench questions, paired by qid, fixed sampler, kernel v19):**
 hit-centric arm vs uniform e06 on the same questions and same K_q per question
@@ -102,6 +143,93 @@ touches, 8.68 answer re-show frames. Rounds mean 2.59 (1 round: 15, 2: 11,
 model load); kernel run 17:34:55 to 19:43:50 UTC (2 h 9 min). Source rows:
 `w3_pilot_agent_arm.jsonl`, `w3_pilot_agent_traces.jsonl`,
 `w3_pilot_compare.json`, `w3_pilot_run.log`.
+
+**2026-12-30 W4 uniform-K cache note (500 FBBench questions, kernel v2, commit 3158f70, follow-up to the Count miss):**
+The first uniform-K run (row `w4_uniform_k_arm`, fresh native-fps decode)
+missed the per-domain gate on Count (-4.03 pt). This run repeats the same
+uniform-K arm on the exact JPEGs e06 saw: the committed frame cache
+`gourilakshmi05/finebadminton-frame-cache` (2 FPS, short side 448), each clip
+capped at K_q = e06 n_frames with the same uniform pick as
+`backend.load_frames`. Same agent harness answer step (`answer_prompt` with no
+evidence, `short_side=448`, `crop="full"`, explicit timestamps, log-prob
+letter scoring). 500/500 rows, 0 errors, 0 unparsed, 0 budget violations,
+0 frame mismatches (mean 14.834 frames; mean 2,928.118 input and 2,704.8
+visual tokens, identical to e06).
+
+Accuracy vs uniform e06 on the same 500 questions: overall 0.3420 vs 0.3440
+(delta -0.20 pt, 95% CI -1.0 to +0.4, McNemar b=2 uniform-only correct, c=1
+uniform-K-only correct, exact p=1.0). Per domain: action 0.2778 vs 0.2778
+(n=126, delta 0.0 pt, b=0, c=0, p=1.0), cognition 0.5081 vs 0.5000 (n=124,
+delta +0.81 pt, b=0, c=1, p=1.0), count 0.3952 vs 0.4113 (n=124, delta
+-1.61 pt, b=2, c=0, p=0.5), position 0.1905 vs 0.1905 (n=126, delta 0.0 pt,
+b=0, c=0, p=1.0).
+
+Gate check (PLAN_REVIEW3 W4 task 2: within +-2 pts overall, +-3 pts per
+domain): overall passes (-0.20 pt); all four domains pass (largest |delta|
+1.61 pt on count). The gate passes. Only 3 of 500 predictions differ from
+e06. The earlier Count gap was caused by the fresh decode/resize path
+(native-fps decode, re-encode at quality 88, resize 720 -> 448), not by the
+harness answer step.
+
+Cost: mean 14.834 frames shown of 14.834 K_q (= e06 14.834); mean 2,928.118
+input tokens and 2,704.8 visual tokens, identical to e06 on the same 500.
+Wall-clock 4.13 s/question; kernel ran 16:37:13 to 17:13:46 UTC on 30 Dec
+(36.5 min; queue wait 15:58 to 16:36 UTC). Source rows:
+`w4_uniform_cache_arm.jsonl`, `w4_uniform_cache_scores.json`,
+`w4_uniform_cache_run.log`, `w4_uniform_cache_compare.json`.
+
+**2026-12-30 W4 uniform-K note (500 FBBench questions, kernel v1, commit 244bac7, harness-equivalence check):**
+Uniform 2 FPS frames (same sampling rule as `scripts/extract_frames.py`, step =
+round(native_fps / 2), uniform pick when above the cap) were drawn from the
+same native-fps candidate pool as the W3/W4 agent arm and capped at K_q = e06
+n_frames per question. They went through the agent harness's scored answer
+step only (`answer_prompt` with no evidence, `short_side=448`, `crop="full"`,
+explicit timestamps, log-prob letter scoring; one round, 0 JSON calls).
+500/500 rows, 0 errors, 0 unparsed, 0 budget violations, 0 frame mismatches
+between n_frames and K_q or between K_q and e06 n_frames.
+
+Accuracy vs uniform e06 on the same 500 questions: overall 0.3260 vs 0.3440
+(delta -1.80 pt, 95% CI -3.8 to +0.2, McNemar b=17 uniform-only correct, c=8
+uniform-K-only correct, exact p=0.1078). Per domain: action 0.2540 vs 0.2778
+(n=126, delta -2.38 pt, b=4, c=1, p=0.3750), cognition 0.5161 vs 0.5000
+(n=124, delta +1.61 pt, b=1, c=3, p=0.6250), count 0.3710 vs 0.4113 (n=124,
+delta -4.03 pt, b=6, c=1, p=0.1250), position 0.1667 vs 0.1905 (n=126,
+delta -2.38 pt, b=6, c=3, p=0.5078).
+
+Gate check (PLAN_REVIEW3 W4 task 2: within +-2 pts overall, +-3 pts per
+domain): overall passes (-1.80 pt); action, cognition and position pass; count
+fails (-4.03 pt). The gate is not met as a whole.
+
+Cost: mean 14.834 frames shown of 14.834 K_q (= e06 14.834); mean 2,928.106
+input tokens and 2,704.8 visual tokens, identical to e06 on the same 500
+(2,928.062 input, 2,704.8 visual). Wall-clock 8.15 s/question; kernel run
+05:09:55 to 06:20:00 UTC on 30 Dec (1 h 10 min). Source rows:
+`w4_uniform_k_arm.jsonl`, `w4_uniform_k_scores.json`, `w4_uniform_run.log`,
+`w4_uniform_compare.json`.
+
+**2026-12-29 W4 agent arm note (500 FBBench questions, kernel v4, commit 13e35bd, full agent arm):**
+The real Qwen3-VL-8B agent loop ran on all 500 questions of the same
+deterministic subset (action 126, count 124, cognition 124, position 126),
+each capped at its own K_q = e06 n_frames. 500/500 rows and traces, 0 uncaught
+errors, 0 budget violations, 0 frame mismatches between K_q and e06 n_frames,
+0 unparsed answers. JSON parse failures: 9 of 3,984 primary JSON calls (0.23%),
+7 fixed by the one repair retry, 2 unrepaired.
+
+Accuracy vs uniform e06 on the same 500 questions: overall 0.3400 vs 0.3440
+(delta -0.4 pt, 95% CI -5.0 to +4.0, McNemar b=63 uniform-only correct, c=61
+agent-only correct, exact p=0.9285). Per domain: action 0.2381 vs 0.2778
+(n=126, b=18, c=13, p=0.4731), cognition 0.4194 vs 0.5000 (n=124, b=17, c=7,
+p=0.0639), count 0.4274 vs 0.4113 (n=124, b=17, c=19, p=0.8679), position
+0.2778 vs 0.1905 (n=126, b=11, c=22, p=0.0801).
+
+Cost: mean 8,491 input tokens (5,788 visual) vs e06 2,928 input (2,705 visual)
+on the same 500. Frames: 8.77 unique shown of 14.83 K_q, 14.13 frame touches,
+8.77 answer re-show frames. Rounds mean 2.66 (1 round: 57, 2: 58, 3: 385).
+Planner chose high resolution 745/1,328 rounds, crop player 716, full 519,
+rear 70, net 23. Wall-clock 78.3 s/question (median 75.2, max 226.1); kernel
+run 08:19:16 to 19:14:13 UTC on 29 Dec (10 h 55 min). Source rows:
+`w4_agent_arm.jsonl`, `w4_agent_traces.jsonl`, `w4_agent_arm_scores.json`,
+`w4_run.log`, `w4_agent_compare.json`.
 
 **2026-12-28 W3 protocol note (dated change, recorded before the comparison arm):**
 The agent's candidate pool is decoded from the clip at native fps, capped at

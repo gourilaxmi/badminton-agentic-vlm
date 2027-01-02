@@ -1,0 +1,94 @@
+{
+  "n_matched": 500,
+  "n_agent_rows": 500,
+  "frame_mismatches_K_q_vs_e06": 0,
+  "budget_violations": 0,
+  "unparsed_agent": 0,
+  "unparsed_e06": 0,
+  "errors_agent": 0,
+  "overall": {
+    "n": 500,
+    "agent": 0.34,
+    "uniform": 0.344,
+    "delta_pt": -0.4,
+    "ci95_low_pt": -5.0,
+    "ci95_high_pt": 4.0,
+    "b_uniform_only_correct": 63,
+    "c_agent_only_correct": 61,
+    "mcnemar_exact_p": 0.9285
+  },
+  "by_domain": {
+    "action": {
+      "n": 126,
+      "agent": 0.2381,
+      "uniform": 0.2778,
+      "delta_pt": -3.97,
+      "ci95_low_pt": -12.7,
+      "ci95_high_pt": 4.76,
+      "b_uniform_only_correct": 18,
+      "c_agent_only_correct": 13,
+      "mcnemar_exact_p": 0.4731
+    },
+    "cognition": {
+      "n": 124,
+      "agent": 0.4194,
+      "uniform": 0.5,
+      "delta_pt": -8.06,
+      "ci95_low_pt": -15.32,
+      "ci95_high_pt": 0.0,
+      "b_uniform_only_correct": 17,
+      "c_agent_only_correct": 7,
+      "mcnemar_exact_p": 0.0639
+    },
+    "count": {
+      "n": 124,
+      "agent": 0.4274,
+      "uniform": 0.4113,
+      "delta_pt": 1.61,
+      "ci95_low_pt": -8.06,
+      "ci95_high_pt": 11.29,
+      "b_uniform_only_correct": 17,
+      "c_agent_only_correct": 19,
+      "mcnemar_exact_p": 0.8679
+    },
+    "position": {
+      "n": 126,
+      "agent": 0.2778,
+      "uniform": 0.1905,
+      "delta_pt": 8.73,
+      "ci95_low_pt": 0.0,
+      "ci95_high_pt": 18.25,
+      "b_uniform_only_correct": 11,
+      "c_agent_only_correct": 22,
+      "mcnemar_exact_p": 0.0801
+    }
+  },
+  "frames": {
+    "K_q_mean": 14.834,
+    "agent_unique_frames_mean": 8.766,
+    "agent_frame_touches_mean": 14.126,
+    "agent_answer_frames_mean": 8.766,
+    "e06_n_frames_mean": 14.834
+  },
+  "tokens": {
+    "agent_input_tokens_mean": 8490.97,
+    "agent_visual_tokens_mean": 5788.43,
+    "e06_input_tokens_mean": 2928.062,
+    "e06_visual_tokens_mean": 2704.8
+  },
+  "rounds": {
+    "mean": 2.656,
+    "histogram": {
+      "1": 57,
+      "2": 58,
+      "3": 385
+    }
+  },
+  "parse": {
+    "json_calls": 3984,
+    "parse_failures": 9,
+    "repairs": 7,
+    "parse_failure_rate": 0.0023,
+    "unrepaired_failures": 2
+  }
+}

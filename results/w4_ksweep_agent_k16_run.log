@@ -1,0 +1,69 @@
+[06:50:01] stage=agent_k16 limit=None k=16 pool_max=300 pool_side=720
+[06:50:01] downloading fbbench annotations
+[06:50:03] fbbench questions=2413 selected=500
+[06:50:03] loaded K_q for 2413 clips from /kaggle/working/ksa/e06.jsonl
+[06:50:03] resuming: 0 done, 0 failed/missing will retry
+[06:50:08] device=cuda
+[06:53:47] 1/500 action_classification/video_000001 gold C pred C K=10 uniq=8 rounds=3 tok=10039 parse_fail=0 219.065s
+[06:55:50] 2/500 action_localization/video_000201 gold C pred D K=16 uniq=8 rounds=3 tok=12944 parse_fail=0 122.686s
+[06:57:06] 3/500 action_prediction/video_000401 gold A pred C K=12 uniq=6 rounds=3 tok=8363 parse_fail=0 75.834s
+[06:58:10] 4/500 hitcount/video_000651 gold B pred C K=6 uniq=3 rounds=3 tok=5601 parse_fail=0 63.778s
+[06:59:13] 5/500 hitting_comment2_updated/video_000851 gold B pred B K=6 uniq=2 rounds=3 tok=5411 parse_fail=0 63.185s
+[07:06:44] 10/500 round_comment_updated/video_001951 gold B pred D K=12 uniq=6 rounds=3 tok=7027 parse_fail=0 105.403s
+[07:17:51] 20/500 moving_recognization/video_001502 gold B pred D K=16 uniq=7 rounds=3 tok=10404 parse_fail=1 92.778s
+[07:28:24] 30/500 hitting_localization_new/video_001103 gold A pred A K=12 uniq=6 rounds=2 tok=7347 parse_fail=0 53.283s
+[07:41:31] 40/500 hitcount/video_000654 gold D pred B K=16 uniq=5 rounds=3 tok=7360 parse_fail=0 78.067s
+[07:54:27] 50/500 action_localization/video_000205 gold B pred C K=16 uniq=5 rounds=1 tok=4641 parse_fail=0 26.46s
+[08:07:16] 60/500 select_detail_count_questions/video_002288 gold C pred B K=16 uniq=8 rounds=1 tok=3865 parse_fail=0 27.308s
+[08:20:41] 70/500 round_comment_updated/video_001956 gold C pred C K=16 uniq=5 rounds=3 tok=10386 parse_fail=0 122.999s
+[08:33:33] 80/500 moving_recognization/video_001507 gold D pred C K=13 uniq=12 rounds=3 tok=9348 parse_fail=0 109.617s
+[08:45:56] 90/500 hitting_localization_new/video_001108 gold C pred C K=16 uniq=10 rounds=2 tok=8940 parse_fail=0 52.915s
+[08:58:03] 100/500 hitcount/video_000659 gold B pred B K=16 uniq=5 rounds=1 tok=3164 parse_fail=0 33.959s
+[09:10:29] 110/500 action_localization/video_000210 gold B pred C K=12 uniq=4 rounds=1 tok=3176 parse_fail=0 27.371s
+[09:23:57] 120/500 select_detail_count_questions/video_002293 gold B pred D K=16 uniq=5 rounds=1 tok=3098 parse_fail=0 23.375s
+[09:37:39] 130/500 round_comment_updated/video_001961 gold D pred C K=16 uniq=5 rounds=3 tok=7076 parse_fail=0 109.606s
+[09:51:36] 140/500 moving_recognization/video_001512 gold B pred D K=16 uniq=5 rounds=3 tok=10393 parse_fail=0 120.572s
+[10:03:37] 150/500 hitting_localization_new/video_001113 gold C pred B K=10 uniq=10 rounds=3 tok=10868 parse_fail=0 75.458s
+[10:17:17] 160/500 hitcount/video_000664 gold A pred B K=16 uniq=5 rounds=3 tok=7312 parse_fail=0 71.3s
+[10:28:35] 170/500 action_localization/video_000215 gold D pred C K=9 uniq=3 rounds=1 tok=3145 parse_fail=0 26.024s
+[10:43:09] 180/500 select_detail_count_questions/video_002298 gold D pred A K=16 uniq=5 rounds=3 tok=8250 parse_fail=0 63.97s
+[10:55:39] 190/500 round_comment_updated/video_001966 gold D pred D K=16 uniq=12 rounds=3 tok=8917 parse_fail=0 111.459s
+[11:06:44] 200/500 moving_recognization/video_001517 gold C pred A K=15 uniq=14 rounds=3 tok=9696 parse_fail=0 89.149s
+[11:18:52] 210/500 hitting_localization_new/video_001118 gold C pred A K=11 uniq=6 rounds=3 tok=11385 parse_fail=0 71.933s
+[11:31:07] 220/500 hitcount/video_000669 gold C pred D K=16 uniq=5 rounds=3 tok=7360 parse_fail=0 81.364s
+[11:42:55] 230/500 action_localization/video_000220 gold C pred C K=16 uniq=5 rounds=3 tok=11886 parse_fail=0 68.538s
+[11:56:52] 240/500 select_detail_count_questions/video_002303 gold A pred C K=16 uniq=10 rounds=3 tok=9141 parse_fail=0 90.891s
+[12:09:00] 250/500 round_comment_updated/video_001971 gold A pred B K=16 uniq=5 rounds=3 tok=7109 parse_fail=0 101.154s
+[12:20:47] 260/500 moving_recognization/video_001522 gold C pred C K=16 uniq=15 rounds=3 tok=13320 parse_fail=0 107.412s
+[12:34:52] 270/500 hitting_localization_new/video_001123 gold A pred C K=9 uniq=8 rounds=3 tok=7458 parse_fail=0 92.773s
+[12:49:34] 280/500 hitcount/video_000674 gold B pred A K=16 uniq=8 rounds=3 tok=8409 parse_fail=0 108.931s
+[13:04:14] 290/500 action_localization/video_000225 gold A pred B K=12 uniq=4 rounds=3 tok=7838 parse_fail=0 104.84s
+[13:18:50] 300/500 select_detail_count_questions/video_002308 gold B pred C K=16 uniq=5 rounds=3 tok=7538 parse_fail=0 88.976s
+[13:31:57] 310/500 round_comment_updated/video_001976 gold B pred C K=16 uniq=8 rounds=3 tok=10030 parse_fail=0 113.947s
+[13:44:18] 320/500 moving_recognization/video_001527 gold C pred B K=16 uniq=5 rounds=3 tok=7990 parse_fail=2 118.158s
+[13:57:37] 330/500 hitting_localization_new/video_001128 gold B pred C K=12 uniq=11 rounds=3 tok=9464 parse_fail=0 73.366s
+[14:11:19] 340/500 hitcount/video_000679 gold B pred C K=16 uniq=5 rounds=3 tok=6936 parse_fail=0 105.027s
+[14:23:37] 350/500 action_localization/video_000230 gold B pred D K=15 uniq=14 rounds=3 tok=11858 parse_fail=0 104.374s
+[14:36:41] 360/500 select_detail_count_questions/video_002313 gold C pred B K=16 uniq=5 rounds=3 tok=7275 parse_fail=0 66.525s
+[14:49:31] 370/500 round_comment_updated/video_001981 gold A pred C K=16 uniq=5 rounds=3 tok=10404 parse_fail=0 120.722s
+[15:01:00] 380/500 moving_recognization/video_001532 gold D pred B K=9 uniq=3 rounds=3 tok=8409 parse_fail=0 79.179s
+[15:13:08] 390/500 hitting_localization_new/video_001133 gold D pred B K=11 uniq=11 rounds=3 tok=10667 parse_fail=0 73.946s
+[15:24:56] 400/500 hitcount/video_000684 gold D pred D K=16 uniq=5 rounds=3 tok=7006 parse_fail=0 110.578s
+[15:36:05] 410/500 action_localization/video_000235 gold B pred B K=12 uniq=4 rounds=1 tok=3149 parse_fail=0 25.592s
+[15:49:21] 420/500 select_detail_count_questions/video_002318 gold C pred C K=16 uniq=13 rounds=2 tok=8387 parse_fail=0 51.9s
+[16:02:31] 430/500 round_comment_updated/video_001986 gold C pred C K=16 uniq=5 rounds=3 tok=7220 parse_fail=0 103.906s
+[16:15:28] 440/500 moving_recognization/video_001537 gold D pred B K=9 uniq=7 rounds=3 tok=9578 parse_fail=0 81.121s
+[16:27:38] 450/500 hitting_localization_new/video_001138 gold C pred C K=10 uniq=5 rounds=2 tok=8564 parse_fail=0 66.009s
+[16:40:33] 460/500 hitcount/video_000689 gold C pred B K=16 uniq=8 rounds=3 tok=8551 parse_fail=0 100.024s
+[16:53:13] 470/500 action_localization/video_000240 gold A pred C K=15 uniq=5 rounds=1 tok=4696 parse_fail=0 30.886s
+[17:07:11] 480/500 select_detail_count_questions/video_002323 gold A pred A K=16 uniq=16 rounds=2 tok=9102 parse_fail=0 57.38s
+[17:18:08] 490/500 round_comment_updated/video_001991 gold A pred A K=16 uniq=5 rounds=3 tok=7211 parse_fail=0 102.932s
+[17:31:55] 500/500 moving_recognization/video_001542 gold D pred D K=14 uniq=4 rounds=3 tok=7981 parse_fail=0 108.156s
+[17:31:56] scores:
+[17:31:56]   action: n=126 acc=0.2460
+[17:31:56]   cognition: n=124 acc=0.4355
+[17:31:56]   count: n=124 acc=0.4113
+[17:31:56]   position: n=126 acc=0.2778
+[17:31:56]   overall: n=500 acc=0.3420 unparsed=0
+[17:31:56] summary: {"frames": {"K_q_mean": 12.252, "unique_frames_mean": 6.502, "frame_touches_mean": 11.732, "answer_frames_mean": 6.502}, "tokens": {"input_tokens_mean": 7805.322, "visual_tokens_mean": 5111.442, "planner_tokens_mean": 1097.364, "observer_tokens_mean": 4332.468, "reflector_tokens_mean": 805.58, "answer_tokens_mean": 1569.91}, "calls": {"planner": 1339, "observer": 1329, "reflector": 1329, "answer": 500}, "rounds": {"mean": 2.658, "histogram": {"1": 57, "2": 57, "3": 386}}, "parse": {"json_calls": 3987, "parse_failures": 10, "repairs": 6, "unrepaired_failures": 4, "parse_failure_rate": 0.0025}, "resolutions": {"high": 788, "low": 541}, "crops": {"full": 490, "net": 21, "player": 746, "rear": 72}, "errors": 0, "budget_violations": 0}
+[17:31:56] stage agent_k16 done

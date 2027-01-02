@@ -1,0 +1,15 @@
+{
+  "id": "amalvpratish/finebadminton-w4-uniform-k-cache",
+  "title": "FineBadminton W4 uniform-K cache",
+  "code_file": "w4_uniform_cache.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": ["amalvpratish/bavlm-src"],
+  "competition_sources": [],
+  "kernel_sources": ["gourilakshmi05/finebadminton-frame-cache"],
+  "model_sources": []
+}

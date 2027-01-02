@@ -1,0 +1,69 @@
+[16:37:13] stage=uniform_k_cache source=cache limit=None pool_max=300 pool_side=720 answer_side=448 frame_cache=/tmp/frame-cache/frames
+[16:37:13] downloading fbbench annotations
+[16:37:15] fbbench questions=2413 selected=500
+[16:37:15] loaded K_q for 2413 clips from /kaggle/working/w4uc/e06.jsonl
+[16:37:15] resuming: 0 done, 0 failed/missing will retry
+[16:37:17] device=cuda
+[16:39:53] 1/500 action_classification/video_000001 gold C pred C K=10 shown=10 tok=1978 155.879s
+[16:39:58] 2/500 action_localization/video_000201 gold C pred D K=19 shown=19 tok=3691 4.447s
+[16:40:01] 3/500 action_prediction/video_000401 gold A pred C K=12 shown=12 tok=2329 2.756s
+[16:40:02] 4/500 hitcount/video_000651 gold B pred B K=6 shown=6 tok=1150 1.261s
+[16:40:04] 5/500 hitting_comment2_updated/video_000851 gold B pred B K=6 shown=6 tok=1311 1.468s
+[16:40:19] 10/500 round_comment_updated/video_001951 gold B pred D K=12 shown=12 tok=2447 2.904s
+[16:40:57] 20/500 moving_recognization/video_001502 gold B pred B K=24 shown=24 tok=4478 5.872s
+[16:41:42] 30/500 hitting_localization_new/video_001103 gold A pred C K=12 shown=12 tok=2251 2.975s
+[16:42:28] 40/500 hitcount/video_000654 gold D pred A K=25 shown=25 tok=4735 6.377s
+[16:43:14] 50/500 action_localization/video_000205 gold B pred A K=19 shown=19 tok=3671 4.777s
+[16:44:03] 60/500 select_detail_count_questions/video_002288 gold C pred A K=20 shown=20 tok=3689 4.826s
+[16:44:39] 70/500 round_comment_updated/video_001956 gold C pred C K=24 shown=24 tok=4678 6.115s
+[16:45:15] 80/500 moving_recognization/video_001507 gold D pred C K=13 shown=13 tok=2624 3.443s
+[16:46:01] 90/500 hitting_localization_new/video_001108 gold C pred C K=16 shown=16 tok=2960 3.902s
+[16:46:47] 100/500 hitcount/video_000659 gold B pred B K=18 shown=18 tok=3299 4.421s
+[16:47:31] 110/500 action_localization/video_000210 gold B pred B K=12 shown=12 tok=2260 2.92s
+[16:48:17] 120/500 select_detail_count_questions/video_002293 gold B pred D K=25 shown=25 tok=4773 6.466s
+[16:49:01] 130/500 round_comment_updated/video_001961 gold D pred C K=25 shown=25 tok=4965 6.682s
+[16:49:39] 140/500 moving_recognization/video_001512 gold B pred D K=17 shown=17 tok=3374 4.524s
+[16:50:27] 150/500 hitting_localization_new/video_001113 gold C pred B K=10 shown=10 tok=1891 2.335s
+[16:51:18] 160/500 hitcount/video_000664 gold A pred C K=25 shown=25 tok=4737 6.411s
+[16:51:53] 170/500 action_localization/video_000215 gold D pred C K=9 shown=9 tok=1912 2.363s
+[16:52:34] 180/500 select_detail_count_questions/video_002298 gold D pred A K=20 shown=20 tok=3677 4.794s
+[16:53:14] 190/500 round_comment_updated/video_001966 gold D pred D K=18 shown=18 tok=3588 4.615s
+[16:53:49] 200/500 moving_recognization/video_001517 gold C pred B K=15 shown=15 tok=2999 3.958s
+[16:54:28] 210/500 hitting_localization_new/video_001118 gold C pred B K=11 shown=11 tok=2243 2.938s
+[16:55:09] 220/500 hitcount/video_000669 gold C pred C K=19 shown=19 tok=3659 4.78s
+[16:55:49] 230/500 action_localization/video_000220 gold C pred C K=25 shown=25 tok=4767 6.36s
+[16:56:28] 240/500 select_detail_count_questions/video_002303 gold A pred C K=25 shown=25 tok=4757 6.452s
+[16:57:09] 250/500 round_comment_updated/video_001971 gold A pred B K=24 shown=24 tok=4607 5.993s
+[16:57:41] 260/500 moving_recognization/video_001522 gold C pred D K=18 shown=18 tok=3375 4.507s
+[16:58:27] 270/500 hitting_localization_new/video_001123 gold A pred C K=9 shown=9 tok=1890 2.31s
+[16:59:14] 280/500 hitcount/video_000674 gold B pred B K=19 shown=19 tok=3658 4.838s
+[16:59:58] 290/500 action_localization/video_000225 gold A pred C K=12 shown=12 tok=2259 2.936s
+[17:00:44] 300/500 select_detail_count_questions/video_002308 gold B pred D K=21 shown=21 tok=4036 5.463s
+[17:01:20] 310/500 round_comment_updated/video_001976 gold B pred C K=16 shown=16 tok=3185 4.179s
+[17:02:02] 320/500 moving_recognization/video_001527 gold C pred B K=22 shown=22 tok=4105 5.512s
+[17:02:42] 330/500 hitting_localization_new/video_001128 gold B pred C K=12 shown=12 tok=2244 2.919s
+[17:03:16] 340/500 hitcount/video_000679 gold B pred C K=17 shown=17 tok=3301 4.439s
+[17:03:58] 350/500 action_localization/video_000230 gold B pred D K=15 shown=15 tok=2975 3.95s
+[17:04:35] 360/500 select_detail_count_questions/video_002313 gold C pred D K=16 shown=16 tok=2959 3.971s
+[17:05:15] 370/500 round_comment_updated/video_001981 gold A pred C K=23 shown=23 tok=4699 6.193s
+[17:05:53] 380/500 moving_recognization/video_001532 gold D pred B K=9 shown=9 tok=1906 2.316s
+[17:06:38] 390/500 hitting_localization_new/video_001133 gold D pred B K=11 shown=11 tok=2248 2.924s
+[17:07:19] 400/500 hitcount/video_000684 gold D pred A K=25 shown=25 tok=4738 6.42s
+[17:07:57] 410/500 action_localization/video_000235 gold B pred B K=12 shown=12 tok=2270 2.942s
+[17:08:33] 420/500 select_detail_count_questions/video_002318 gold C pred D K=23 shown=23 tok=4393 5.998s
+[17:09:16] 430/500 round_comment_updated/video_001986 gold C pred C K=25 shown=25 tok=4984 6.634s
+[17:09:50] 440/500 moving_recognization/video_001537 gold D pred A K=9 shown=9 tok=1909 2.303s
+[17:10:28] 450/500 hitting_localization_new/video_001138 gold C pred B K=10 shown=10 tok=1893 2.319s
+[17:11:13] 460/500 hitcount/video_000689 gold C pred C K=17 shown=17 tok=3299 4.508s
+[17:11:52] 470/500 action_localization/video_000240 gold A pred B K=15 shown=15 tok=2975 3.899s
+[17:12:31] 480/500 select_detail_count_questions/video_002323 gold A pred A K=20 shown=20 tok=3675 4.824s
+[17:13:08] 490/500 round_comment_updated/video_001991 gold A pred A K=25 shown=25 tok=4950 6.599s
+[17:13:46] 500/500 moving_recognization/video_001542 gold D pred D K=14 shown=14 tok=2626 3.471s
+[17:13:46] scores:
+[17:13:46]   action: n=126 acc=0.2778
+[17:13:46]   cognition: n=124 acc=0.5081
+[17:13:46]   count: n=124 acc=0.3952
+[17:13:46]   position: n=126 acc=0.1905
+[17:13:46]   overall: n=500 acc=0.3420 unparsed=0
+[17:13:46] summary: {"frames": {"K_q_mean": 14.834, "shown_mean": 14.834}, "tokens": {"input_tokens_mean": 2928.118, "visual_tokens_mean": 2704.8}, "errors": 0, "budget_violations": 0, "frame_count_mismatches": 0}
+[17:13:46] stage uniform_k_cache done

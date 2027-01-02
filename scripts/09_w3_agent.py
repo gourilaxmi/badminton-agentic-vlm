@@ -195,13 +195,17 @@ def main() -> int:
     ap.add_argument("--e06", type=pathlib.Path, default=None,
                     help="local e06 JSONL for K_q (default: <out>/e06.jsonl or fetch)")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--k", type=int, default=None,
+                    help="K-sweep cap: per-question budget = min(K, e06 n_frames)")
     a = ap.parse_args()
     out = a.out
     out.mkdir(parents=True, exist_ok=True)
     cache = a.cache_dir
     cache.mkdir(parents=True, exist_ok=True)
     w2.set_logfile(out / "run.log")
-    w2.log(f"stage=agent limit={a.limit} pool_max={POOL_MAX} pool_side={POOL_SHORT_SIDE}")
+    tag = f"agent_k{a.k}" if a.k is not None else "agent"
+    w2.log(f"stage={tag} limit={a.limit} k={a.k} pool_max={POOL_MAX} "
+           f"pool_side={POOL_SHORT_SIDE}")
 
     bench_dir = w2.download_fbbench(out)
     all_questions = load_questions(bench_dir)
@@ -214,8 +218,8 @@ def main() -> int:
 
     results_dir = out / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
-    arm_path = results_dir / "agent_arm.jsonl"
-    traces_path = results_dir / "agent_traces.jsonl"
+    arm_path = results_dir / f"{tag}_arm.jsonl"
+    traces_path = results_dir / f"{tag}_traces.jsonl"
 
     existing = w2.latest_by_qid(arm_path)
     trace_qids: set[str] = set()
@@ -255,6 +259,7 @@ def main() -> int:
             clip_tmp = cache / "clips" / q.clip_id
             clip_dir = cache / "dense" / q.clip_id
             row: dict = {
+                "k_cap": a.k,
                 "qid": q.qid, "clip_id": q.clip_id, "domain": q.domain,
                 "subtask": q.subtask, "gold": q.answer, "pred": None,
                 "seconds": None, "K_q": None, "unique_frames": None,
@@ -280,6 +285,8 @@ def main() -> int:
                 K = kq_map.get(q.clip_id)
                 if K is None:
                     K = max(1, min(25, int(round(duration * 2.0))))
+                if a.k is not None:
+                    K = min(int(K), a.k)   # equal budget with uniform-K at K
                 K = max(1, min(int(K), len(paths)))
                 # half of K_q per round: a coarse locating pass and a re-look
                 loop = AgentLoop(
@@ -383,8 +390,8 @@ def main() -> int:
         w2.log(f"  {d}: n={m['n']} acc={m['accuracy']:.4f}")
     w2.log(f"  overall: n={sc['n']} acc={sc['overall']:.4f} unparsed={sc['unparsed']}")
     w2.log(f"summary: {json.dumps(sc['summary'])}")
-    (results_dir / "agent_arm_scores.json").write_text(json.dumps(sc, indent=2))
-    w2.log("stage agent done")
+    (results_dir / f"{tag}_arm_scores.json").write_text(json.dumps(sc, indent=2))
+    w2.log(f"stage {tag} done")
     return 0
 
 

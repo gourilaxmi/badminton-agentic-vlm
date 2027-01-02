@@ -4,7 +4,7 @@ Where the project stands and how to pick it up. Read this after
 `START_HERE.md`. Who did what is in `docs/WORKLOG.md`; what the data actually
 contains is in `results/dataset_report.md`.
 
-**Last updated:** Tue 8 Dec 2026 · **Review 2:** done (Wed 21 Oct) · **Review 3:** mid-Jan 2027
+**Last updated:** Wed 30 Dec 2026 · **Review 2:** done (Wed 21 Oct) · **Review 3:** mid-Jan 2027
 
 **Picking this up? Start with `docs/HANDOVER.md`**: what is done, and the next steps in order.
 For **Review 3** (mid-Jan 2027) the live plan is `docs/PLAN_REVIEW3.md`: the
@@ -20,6 +20,155 @@ reproduction, W4 harness equivalence) and the descope triggers.
 | **G1** dataset report, zero overlap, schema pinned | Mon 12 Oct | **Done** Mon 12 Oct. FBBench's 20 source matches (published with the 20K release) are held out; training uses the other 50, split by match in `configs/split_20k.json`. Label vocabulary matches the paper. See `results/dataset_report.md`. A frame-fingerprint spot check before fine-tuning is still advised |
 | **G2** one question answered end to end on Kaggle | Wed 14 Oct | **Done** Sun 11 Oct: 10-question smoke test on T4 × 2 (below) |
 | **G3** ≥500 questions scored, screening table | Fri 16 Oct | **Done** Sun 11 Oct: e01, e02, e03 (below) |
+
+---
+
+## W4 readout (29 Dec 2026)
+
+The full 500-question agent arm ran on FBBench (kernel v4, commit `13e35bd`,
+0 errors, 0 budget violations, 0 unparsed). Result: `results/MANIFEST.md` row
+`w4_agent_arm`; paired comparison in `results/w4_agent_compare.json`.
+
+- **Parity with uniform e06 overall.** Agent 0.3400 vs e06 0.3440 on the same
+  500 questions (delta -0.4 pt, 95% CI -5.0 to +4.0, McNemar p=0.93).
+- **Position is higher, cognition is lower.** Position 0.2778 vs 0.1905
+  (delta +8.7 pt, p=0.08); Cognition 0.4194 vs 0.5000 (delta -8.1 pt,
+  p=0.06). Action 0.2381 vs 0.2778 (p=0.47); Count 0.4274 vs 0.4113 (p=0.87).
+  Neither of the two moves passes p < 0.05.
+- **Cost.** The agent uses 2.9× the input tokens of e06 (8,491 vs 2,928 per
+  question) on the same frame budget (K_q mean 14.83, 8.77 unique frames shown).
+
+**W4 harness-equivalence check, first run on fresh decoded frames (uniform-K vs e06, 30 Dec 2026, kernel v1, commit `244bac7`):**
+
+Uniform 2 FPS frames capped at K_q (= e06 n_frames) ran through the agent
+harness's scored answer step only on the same 500 questions (500/500 rows,
+0 errors, 0 budget violations, 0 frame mismatches; mean 14.83 frames and
+2,928 input / 2,705 visual tokens, identical to e06). Result:
+`results/MANIFEST.md` row `w4_uniform_k_arm`; comparison in
+`results/w4_uniform_compare.json`.
+
+| Domain | n | Uniform-K | e06 | Delta (pt) | p | Gate (±3 pt) |
+|---|---|---|---|---|---|---|
+| Action | 126 | 0.2540 | 0.2778 | −2.38 | 0.3750 | pass |
+| Cognition | 124 | 0.5161 | 0.5000 | +1.61 | 0.6250 | pass |
+| Count | 124 | 0.3710 | 0.4113 | −4.03 | 0.1250 | **FAIL** |
+| Position | 126 | 0.1667 | 0.1905 | −2.38 | 0.5078 | pass |
+| **Overall** | **500** | **0.3260** | **0.3440** | **−1.80** | **0.1078** | **pass (±2 pt)** |
+
+- **Overall passes; the per-domain gate fails on Count.** This run is not
+  passed as a whole: Count is −4.03 pt, outside ±3 pt. The paired exact test
+  is not significant (p=0.125; 6 uniform-only correct vs 1 uniform-K-only).
+  See the frame-cache run below, which passes.
+- **Frames and tokens match e06 exactly.** The gap is not a budget or
+  resolution difference; it comes from the harness path (native-fps decode,
+  re-encode, resize 720 → 448, explicit timestamps).
+
+**Uniform-K from the e06 frame cache (30 Dec 2026, kernel v2, commit `3158f70`):**
+
+The check repeated on the exact JPEGs e06 saw (committed frame cache
+`gourilakshmi05/finebadminton-frame-cache`, 2 FPS, short side 448), capped at
+K_q = e06 n_frames (500/500 rows, 0 errors, 0 unparsed, 0 budget violations,
+0 frame mismatches; frames and tokens identical to e06). Result:
+`results/MANIFEST.md` row `w4_uniform_cache_arm`; comparison in
+`results/w4_uniform_cache_compare.json`.
+
+| Domain | n | Uniform-K | e06 | Delta (pt) | p | Gate (±3 pt) |
+|---|---|---|---|---|---|---|
+| Action | 126 | 0.2778 | 0.2778 | 0.00 | 1.0000 | pass |
+| Cognition | 124 | 0.5081 | 0.5000 | +0.81 | 1.0000 | pass |
+| Count | 124 | 0.3952 | 0.4113 | −1.61 | 0.5000 | pass |
+| Position | 126 | 0.1905 | 0.1905 | 0.00 | 1.0000 | pass |
+| **Overall** | **500** | **0.3420** | **0.3440** | **−0.20** | **1.0000** | **pass (±2 pt)** |
+
+- **The harness-equivalence check passes.** Overall −0.20 pt (95% CI −1.0 to
+  +0.4); every domain is within 1.61 pt. Only 3 of 500 predictions differ
+  from e06.
+- **The Count gap came from the decode/resize path.** Fresh decoding shifts
+  answers slightly (Count −4.03 pt on the first run); the harness answer step
+  itself is equivalent to e06.
+
+**W4 task 3 K-sweep, all three paired points (31 Dec 2026):**
+
+Per-question budget at sweep point K: K_q(K) = min(K, e06 n_frames). Uniform-K
+runs from the committed e06 frame cache; agent-K runs on the dense native-fps
+decode pool (same code as the W4 agent arm; the decode path is a measured
+source of small shifts vs the e06 cache). K = 8 and K = 16 arms: kernel
+`finebadminton-w4-ksweep-uniform`; agent K = 8: kernel
+`finebadminton-w4-ksweep-agent-k8`; agent K = 16: kernel
+`finebadminton-w4-ksweep-agent-k16`; all 500/500 rows, 0 errors, 0 budget
+violations, 0 frame mismatches. K = 25 reuses `w4_agent_arm` and
+`w4_uniform_cache_arm`. Report: `results/w4_ksweep_compare.json`.
+
+| K | K_q mean | Uniform-K | Agent-K | Delta (pt) | p |
+|---|---|---|---|---|---|
+| 8 | 7.73 | 0.3080 | 0.3360 | +2.80 | 0.2504 |
+| 16 | 12.25 | 0.3280 | 0.3420 | +1.40 | 0.6003 |
+| 25 | 14.83 | 0.3420 | 0.3400 | −0.20 | 1.0000 |
+
+By domain, uniform / agent (delta pt, p):
+
+| K | Action | Cognition | Count | Position |
+|---|---|---|---|---|
+| 8 | 0.2460 / 0.2381 (−0.79, 1.0000) | 0.4758 / 0.4274 (−4.84, 0.3075) | 0.3306 / 0.3871 (+5.65, 0.3604) | 0.1825 / 0.2937 (+11.11, 0.0243) |
+| 16 | 0.2698 / 0.2460 (−2.38, 0.7111) | 0.4919 / 0.4355 (−5.65, 0.2295) | 0.3629 / 0.4113 (+4.84, 0.4514) | 0.1905 / 0.2778 (+8.73, 0.0801) |
+| 25 | 0.2778 / 0.2381 (−3.97, 0.4731) | 0.5081 / 0.4194 (−8.87, 0.0433) | 0.3952 / 0.4274 (+3.23, 0.6076) | 0.1905 / 0.2778 (+8.73, 0.0801) |
+
+Frames and tokens (mean): K = 8 agent 4.77 unique (8.93 touches) of 7.73 K_q,
+6,399 input / 3,725 visual tokens vs uniform 7.73 frames, 1,556 / 1,365.
+K = 16 agent 6.50 unique (11.73 touches) of 12.25 K_q, 7,805 / 5,111 vs
+uniform 12.25 frames, 2,410 / 2,199. K = 25 agent 8.77 unique (14.13 touches)
+of 14.83 K_q, 8,491 / 5,788 vs uniform 14.83 frames, 2,928 / 2,705.
+Overall delta is small at every K (not significant). Position is higher for the
+agent at every K (p = 0.0243 at K = 8); cognition is lower at every K
+(significant at K = 25, p = 0.0433). The agent uses fewer unique frames but
+more input and visual tokens than uniform at every K.
+
+**W5 task 1, text-level necessity (2 Jan 2027, kernel v1, commit `e536592`):**
+
+The replay ran on 150 stratified W4 traces (round-robin over the 12 subtasks;
+action 39, count 37, cognition 37, position 37; 53 traces cite at least one
+evidence item). Result: `results/MANIFEST.md` row `w5_faithfulness`; report in
+`results/w5_faithfulness_report.json`.
+
+Checks: 150/150 rows, 0 errors, 0 prompt mismatches, frame replay exact on
+150/150, and every trace with no cited item gives the same answer as the
+reprompt floor.
+
+| Set | n | reprompt flip | cited delete | random-matched delete | length-matched filler |
+|---|---|---|---|---|---|
+| All questions | 150 | 0.0% (0) | 19.3% (29) | 3.3% (5) | 20.0% (30) |
+| Cited only | 53 | 0.0% (0) | 54.7% (29) | 9.4% (5) | 56.6% (30) |
+
+Gap cited − random-matched (paired, 95% bootstrap CI): +16.0 pt (10.0 to
+22.7) on all 150; +45.3 pt (30.2 to 60.4) on the 53 cited traces.
+
+By domain (all 150, cited flip rate / random-matched flip rate): Action
+0.2051 / 0.0256 (n=39), Cognition 0.0541 / 0.0000 (n=37), Count 0.1892 /
+0.0000 (n=37), Position 0.3243 / 0.1081 (n=37). Cited subset: Action 0.5333 /
+0.0667 (n=15), Cognition 0.2857 / 0.0000 (n=7), Count 0.8750 / 0.0000 (n=8),
+Position 0.5217 / 0.1739 (n=23).
+
+- **Deleting cited evidence flips the answer far more than deleting random
+  uncited evidence** (54.7% vs 9.4% on cited traces; gap CI excludes 0).
+  So the cited lines carry the answer on this replay.
+- **Length-matched filler flips almost as much as cited deletion** (56.6% vs
+  54.7% on cited traces; 20.0% vs 19.3% over all). So the effect of the gap is
+  not specific to cited content: removing any text of the same length also
+  changes the answer. H2b (length-matched filler control) is not supported.
+  This is a finding for the write-up, not a scorer bug; the controls worked as
+  designed.
+- Scope: text-level replay only. Frames were held fixed at the trace's unique
+  frames; no agent re-run, no video ablation.
+
+**What comes next in W5:**
+
+1. **K-sweep is done (task 3).** Use the three points per domain from
+   `results/w4_ksweep_compare.json` in the Review 3 write-up.
+2. **W5 task 1 is done (2 Jan 2027).** Report in
+   `results/w5_faithfulness_report.json`; see the section above. Next: write
+   the faithfulness results into `docs/PLAN_REVIEW3.md` / the Review 3
+   write-up, and follow with W5 task 2 (visual-level evidence ablation) as
+   planned.
 
 ---
 

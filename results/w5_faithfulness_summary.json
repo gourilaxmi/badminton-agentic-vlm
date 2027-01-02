@@ -1,0 +1,38 @@
+{
+  "n_rows": 150,
+  "errors": 0,
+  "prompt_mismatches": 0,
+  "frame_replay": {
+    "exact": 150,
+    "nearest": 0,
+    "count_mismatch": 0
+  },
+  "n_with_cited": 53,
+  "n_without_cited": 97,
+  "outcomes": {
+    "reprompt": {
+      "same": 150,
+      "flip": 0,
+      "abstain": 0,
+      "malformed": 0
+    },
+    "cited": {
+      "same": 121,
+      "flip": 29,
+      "abstain": 0,
+      "malformed": 0
+    },
+    "random_matched": {
+      "same": 145,
+      "flip": 5,
+      "abstain": 0,
+      "malformed": 0
+    },
+    "filler": {
+      "same": 120,
+      "flip": 30,
+      "abstain": 0,
+      "malformed": 0
+    }
+  }
+}

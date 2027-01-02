@@ -1,0 +1,28 @@
+[08:16:37] stage=w5_faithfulness n=150 limit=None seed=0 conditions=reprompt,cited,random_matched,filler
+[08:16:37] traces loaded: 500 from /kaggle/input/w5-faithfulness-traces/w4_agent_traces.jsonl
+[08:16:37] selected: 150 stratified questions
+[08:16:37] downloading fbbench annotations
+[08:16:39] resuming: 0 done
+[08:16:42] device=cuda
+[08:19:26] 1/150 action_classification/video_000001 base C cited 0/3 frames 8 (exact) {'reprompt': 'same', 'cited': 'same', 'random_matched': 'same', 'filler': 'same'} 163.507s
+[08:19:46] 2/150 action_localization/video_000201 base D cited 0/3 frames 18 (exact) {'reprompt': 'same', 'cited': 'same', 'random_matched': 'same', 'filler': 'same'} 20.364s
+[08:19:55] 3/150 action_prediction/video_000401 base C cited 0/3 frames 6 (exact) {'reprompt': 'same', 'cited': 'same', 'random_matched': 'same', 'filler': 'same'} 8.81s
+[08:20:01] 4/150 hitcount/video_000651 base C cited 0/6 frames 3 (exact) {'reprompt': 'same', 'cited': 'same', 'random_matched': 'same', 'filler': 'same'} 5.725s
+[08:20:06] 5/150 hitting_comment2_updated/video_000851 base B cited 0/3 frames 2 (exact) {'reprompt': 'same', 'cited': 'same', 'random_matched': 'same', 'filler': 'same'} 4.488s
+[08:21:02] 10/150 round_comment_updated/video_001951 base D cited 0/3 frames 6 (exact) {'reprompt': 'same', 'cited': 'same', 'random_matched': 'same', 'filler': 'same'} 9.144s
+[08:23:08] 20/150 moving_recognization/video_001502 base D cited 0/3 frames 24 (exact) {'reprompt': 'same', 'cited': 'same', 'random_matched': 'same', 'filler': 'same'} 28.996s
+[08:25:52] 30/150 hitting_localization_new/video_001103 base A cited 2/2 frames 6 (exact) {'reprompt': 'same', 'cited': 'flip', 'random_matched': 'same', 'filler': 'flip'} 8.263s
+[08:28:45] 40/150 hitcount/video_000654 base A cited 0/3 frames 24 (exact) {'reprompt': 'same', 'cited': 'same', 'random_matched': 'same', 'filler': 'same'} 28.941s
+[08:31:26] 50/150 action_localization/video_000205 base C cited 1/1 frames 6 (exact) {'reprompt': 'same', 'cited': 'flip', 'random_matched': 'same', 'filler': 'flip'} 9.416s
+[08:33:50] 60/150 select_detail_count_questions/video_002288 base B cited 2/2 frames 6 (exact) {'reprompt': 'same', 'cited': 'flip', 'random_matched': 'same', 'filler': 'flip'} 9.728s
+[08:35:51] 70/150 round_comment_updated/video_001956 base C cited 0/3 frames 12 (exact) {'reprompt': 'same', 'cited': 'same', 'random_matched': 'same', 'filler': 'same'} 17.603s
+[08:37:58] 80/150 moving_recognization/video_001507 base C cited 0/3 frames 12 (exact) {'reprompt': 'same', 'cited': 'same', 'random_matched': 'same', 'filler': 'same'} 14.818s
+[08:40:40] 90/150 hitting_localization_new/video_001108 base C cited 1/2 frames 10 (exact) {'reprompt': 'same', 'cited': 'same', 'random_matched': 'same', 'filler': 'same'} 13.226s
+[08:43:07] 100/150 hitcount/video_000659 base B cited 3/3 frames 5 (exact) {'reprompt': 'same', 'cited': 'flip', 'random_matched': 'same', 'filler': 'flip'} 9.328s
+[08:45:13] 110/150 action_localization/video_000210 base C cited 1/2 frames 4 (exact) {'reprompt': 'same', 'cited': 'same', 'random_matched': 'same', 'filler': 'same'} 6.974s
+[08:48:13] 120/150 select_detail_count_questions/video_002293 base D cited 0/3 frames 7 (exact) {'reprompt': 'same', 'cited': 'same', 'random_matched': 'same', 'filler': 'same'} 13.739s
+[08:50:41] 130/150 round_comment_updated/video_001961 base C cited 0/3 frames 7 (exact) {'reprompt': 'same', 'cited': 'same', 'random_matched': 'same', 'filler': 'same'} 12.478s
+[08:53:03] 140/150 moving_recognization/video_001512 base B cited 1/2 frames 13 (exact) {'reprompt': 'same', 'cited': 'same', 'random_matched': 'flip', 'filler': 'flip'} 16.654s
+[08:55:30] 150/150 hitting_localization_new/video_001113 base B cited 0/3 frames 10 (exact) {'reprompt': 'same', 'cited': 'same', 'random_matched': 'same', 'filler': 'same'} 12.251s
+[08:55:31] summary: {"n_rows": 150, "errors": 0, "prompt_mismatches": 0, "frame_replay": {"exact": 150, "nearest": 0, "count_mismatch": 0}, "n_with_cited": 53, "n_without_cited": 97, "outcomes": {"reprompt": {"same": 150, "flip": 0, "abstain": 0, "malformed": 0}, "cited": {"same": 121, "flip": 29, "abstain": 0, "malformed": 0}, "random_matched": {"same": 145, "flip": 5, "abstain": 0, "malformed": 0}, "filler": {"same": 120, "flip": 30, "abstain": 0, "malformed": 0}}}
+[08:55:31] stage w5_faithfulness done
