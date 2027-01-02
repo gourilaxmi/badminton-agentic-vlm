@@ -58,3 +58,62 @@ more questions, not more K values.
 
 Source: `results/w4_ksweep_compare.json`. MANIFEST rows: `w4_ksweep_uniform_k8`,
 `w4_ksweep_uniform_k16`, `w4_ksweep_agent_k8`, `w4_ksweep_agent_k16`.
+
+## W5 task 1: text-level necessity of cited evidence
+
+Setup: replay of the scored answer step on 150 stratified W4 traces (action 39,
+count 37, cognition 37, position 37), with the trace's own evidence lines and
+its unique frames held fixed. 53 traces cite at least one evidence item; 97
+do not. Four conditions: reprompt (floor, no change), cited deletion,
+random-matched deletion (same number of uncited lines), and length-matched
+filler (text of the same length as the deleted cited lines). Outcomes are
+same / flip / abstain / malformed answers.
+
+Checks: 150/150 rows, 0 errors, 0 prompt mismatches, frame replay exact on
+150/150, and every trace with no cited item gives the same answer as the
+reprompt floor.
+
+**Flip rate (share of traces whose answer changes)**
+
+| Set | n | reprompt | cited delete | random-matched delete | length-matched filler |
+|---|---|---|---|---|---|
+| All questions | 150 | 0.0000 | 0.1933 (29) | 0.0333 (5) | 0.2000 (30) |
+| Cited only | 53 | 0.0000 | 0.5472 (29) | 0.0943 (5) | 0.5660 (30) |
+
+Gap cited − random-matched (paired, 95% bootstrap CI): +16.00 pt (10.00 to
+22.67) on all 150; +45.28 pt (30.19 to 60.38) on the 53 cited traces.
+
+**Per-domain flip rate, all 150 questions (n = domain size)**
+
+| Domain | n | cited delete | random-matched delete | length-matched filler |
+|---|---|---|---|---|
+| Action | 39 | 0.2051 | 0.0256 | 0.1538 |
+| Cognition | 37 | 0.0541 | 0.0000 | 0.0541 |
+| Count | 37 | 0.1892 | 0.0000 | 0.2162 |
+| Position | 37 | 0.3243 | 0.1081 | 0.3784 |
+
+**Per-domain flip rate, cited subset (n = cited traces in the domain)**
+
+| Domain | n | cited delete | random-matched delete | length-matched filler |
+|---|---|---|---|---|
+| Action | 15 | 0.5333 | 0.0667 | 0.4000 |
+| Cognition | 7 | 0.2857 | 0.0000 | 0.2857 |
+| Count | 8 | 0.8750 | 0.0000 | 1.0000 |
+| Position | 23 | 0.5217 | 0.1739 | 0.6087 |
+
+**What the replay shows.** Deleting cited evidence flips the answer more than
+deleting random uncited evidence: 0.5472 vs 0.0943 on cited traces, and the
+paired gap CI on both sets excludes 0. So the cited lines carry the answer on
+this replay.
+
+**Filler finding.** Length-matched filler flips almost as much as cited
+deletion: 0.5660 vs 0.5472 on cited traces, and 0.2000 vs 0.1933 over all
+150. Removing any text of the same length also changes the answer. So the
+effect is not specific to the cited content, and H2b (the length-matched
+filler control) is not supported. This is a finding for the write-up, not a
+scorer bug: the controls worked as designed.
+
+Scope: text-level replay only. Frames were held fixed at the trace's unique
+frames; there was no agent re-run and no video ablation.
+
+Source: `results/w5_faithfulness_report.json`. MANIFEST row: `w5_faithfulness`.
